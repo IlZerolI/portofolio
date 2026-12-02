@@ -1,0 +1,46 @@
+# Freebuff Desktop internal files
+.cloud-attachments/
+.freebuff/
+
+# Screenshots and shots
+shot-*.png
+
+# Dependency lockfiles (use package manager lockfiles instead)
+# bun.lockb
+
+# Build outputs
+/final-build.js
+
+# Environment variables
+.env*
+*.env.local
+
+# Freebuff Desktop
+.freebuff/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Vite/React build artifacts
+/dist/
+/dist-ssr/
+
+# Editor directories and files
+/.vscode/
+/.husky/
+
+# Temporary files
+/tmp/
+/*.tmp
+
+# Log files
+/logs/
+/*.log
+
+# Deployment receipts
+*.receipt
+
+# Package manager scaffolding
+.lock-win
+/node_modules/ # Only if you add Node dependencies later
