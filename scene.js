@@ -178,7 +178,7 @@ function attachDrag(container, group, drag) {
     drag.velocityY = 0;
     container.classList.add("is-dragging");
 
-    if (container.setPointerCapture) {
+    if (container.setPointerCapture && event.pointerType !== "touch") {
       try {
         container.setPointerCapture(event.pointerId);
       } catch (error) {
@@ -1586,7 +1586,30 @@ function mountNeural(container) {
     });
   };
 
-  container.addEventListener("pointerdown", run);
+  /* Run the forward pass on an actual tap/click, not on a drag or scroll. */
+  let neuralDownX = 0;
+  let neuralDownY = 0;
+  let neuralDownTime = 0;
+  let neuralMoved = false;
+
+  container.addEventListener("pointerdown", (event) => {
+    neuralDownX = event.clientX;
+    neuralDownY = event.clientY;
+    neuralDownTime = Date.now();
+    neuralMoved = false;
+  });
+
+  container.addEventListener("pointermove", (event) => {
+    if (Math.hypot(event.clientX - neuralDownX, event.clientY - neuralDownY) > 8) {
+      neuralMoved = true;
+    }
+  });
+
+  container.addEventListener("pointerup", () => {
+    if (!neuralMoved && Date.now() - neuralDownTime < 450) {
+      run();
+    }
+  });
 
   const clock = new THREE.Clock();
   let frameId = 0;
