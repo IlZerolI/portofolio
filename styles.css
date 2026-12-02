@@ -790,6 +790,11 @@ main > section {
     order: 1;
     max-width: none;
     padding-top: 0;
+    position: relative;
+  }
+
+  .hero .hero-copy {
+    position: relative;
   }
 
   .hero-portrait {
@@ -2961,5 +2966,336 @@ main > section {
     right: auto;
     left: 18px;
     bottom: 46px;
+  }
+}
+
+/* =========================================================
+   Mobile polish — phone-first refinements
+========================================================= */
+@media (max-width: 760px) {
+  /* Fix hero copy positioning on mobile (was absolute) */
+  .hero--system .hero-copy,
+  .hero .hero-copy {
+    position: relative;
+  }
+}
+
+@media (max-width: 560px) {
+  /* Tighter section vertical rhythm on phones */
+  main > section {
+    padding-top: clamp(40px, 7vw, 56px) !important;
+    padding-bottom: clamp(40px, 7vw, 56px) !important;
+  }
+
+  .work {
+    padding-top: clamp(44px, 7vw, 60px) !important;
+  }
+
+  .contact {
+    padding-bottom: clamp(56px, 8vw, 80px) !important;
+  }
+
+  .now {
+    padding-top: clamp(40px, 7vw, 56px) !important;
+    padding-bottom: clamp(40px, 7vw, 56px) !important;
+  }
+
+  .hero.hero--system {
+    padding-top: clamp(80px, 12vh, 96px) !important;
+    padding-bottom: clamp(24px, 4vh, 40px) !important;
+  }
+
+  /* Hero */
+  .hero h1 {
+    font-size: clamp(2.8rem, 15vw, 4rem);
+  }
+
+  .hero--system h1 {
+    font-size: clamp(2.4rem, 13vw, 3.4rem);
+  }
+
+  .hero-tagline {
+    font-size: clamp(1.05rem, 4.6vw, 1.4rem);
+  }
+
+  .lead {
+    font-size: clamp(0.9rem, 3.6vw, 1rem);
+  }
+
+  .hero--system .hero-copy {
+    padding: clamp(14px, 4vw, 20px);
+  }
+
+  .hero-stage {
+    height: min(46vh, 320px);
+  }
+
+  .hero-portrait {
+    width: 112px;
+  }
+
+  /* Feature */
+  .feature-title {
+    font-size: clamp(2rem, 9vw, 3rem);
+  }
+
+  .feature-sub {
+    font-size: clamp(1rem, 4vw, 1.25rem);
+  }
+
+  .feature-desc {
+    font-size: 0.9rem;
+  }
+
+  /* Section headings */
+  .section-head h2 {
+    font-size: clamp(1.5rem, 6.5vw, 2rem);
+  }
+
+  /* About */
+  .about-statement {
+    font-size: clamp(1.7rem, 8vw, 2.4rem);
+  }
+
+  .about-copy {
+    font-size: 0.92rem;
+  }
+
+  .stats {
+    gap: 14px;
+    row-gap: 20px;
+  }
+
+  .stats dd {
+    font-size: clamp(1.1rem, 5vw, 1.4rem);
+  }
+
+  .interest-name {
+    font-size: clamp(1.1rem, 5vw, 1.35rem);
+  }
+
+  .interest-note {
+    font-size: 0.5rem;
+  }
+
+  /* Cards */
+  .card-title {
+    font-size: clamp(1.3rem, 6vw, 1.7rem);
+  }
+
+  .card-desc {
+    font-size: 0.85rem;
+  }
+
+  /* Stack */
+  .stack-stage {
+    min-height: 280px;
+  }
+
+  .stack-panel-title {
+    font-size: clamp(1.5rem, 6vw, 2rem);
+  }
+
+  /* Neural */
+  .neural-stage {
+    min-height: min(44vh, 280px);
+    height: min(44vh, 280px);
+  }
+
+  .neural-layers {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .neural-layers span {
+    padding: 7px 2px;
+    font-size: 0.4rem;
+    letter-spacing: 0.08em;
+  }
+
+  .neural-story h3 {
+    font-size: clamp(1.4rem, 5.5vw, 1.9rem);
+  }
+
+  .neural-token {
+    font-size: clamp(1.6rem, 7vw, 2.2rem);
+  }
+
+  .neural-bar {
+    grid-template-columns: minmax(56px, 76px) 1fr 32px;
+    gap: 8px;
+  }
+
+  .neural-bar-token {
+    font-size: 0.46rem;
+  }
+
+  /* Security */
+  .security-links .name {
+    font-size: clamp(1.2rem, 5.5vw, 1.6rem);
+  }
+
+  /* Contact */
+  .contact-mail {
+    font-size: clamp(1.35rem, 7.5vw, 1.9rem);
+  }
+
+  .contact-lead {
+    font-size: 0.92rem;
+  }
+
+  /* Now */
+  .now-item {
+    padding: 16px;
+  }
+
+  .now-item h3 {
+    font-size: clamp(1rem, 4.5vw, 1.3rem);
+  }
+
+  .now-desc {
+    font-size: 0.8rem;
+  }
+
+  /* Object band */
+  .object-band {
+    height: 260px;
+  }
+
+  /* System panel / destinations */
+  .system-panel.hero-panel {
+    width: 100%;
+  }
+
+  .system-nav {
+    gap: 6px;
+    padding-top: 16px;
+  }
+
+  .system-nav button {
+    padding: 9px 11px;
+    font-size: 0.48rem;
+    min-height: 36px;
+  }
+
+  .system-name {
+    font-size: clamp(1.5rem, 6vw, 2rem);
+  }
+
+  .system-desc {
+    font-size: 0.88rem;
+  }
+
+  /* Header */
+  .site-head {
+    padding: 14px 16px;
+    gap: 12px;
+  }
+
+  .site-nav {
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .site-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .site-nav a {
+    font-size: 0.5rem;
+    letter-spacing: 0.04em;
+    padding-bottom: 3px;
+    white-space: nowrap;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    font-size: 0.56rem;
+  }
+
+  /* Buttons */
+  .btn {
+    padding: 12px 18px;
+    font-size: 0.56rem;
+  }
+
+  .hero-actions {
+    gap: 10px;
+  }
+
+  /* Footer */
+  .site-foot {
+    padding: 18px 16px 28px;
+    font-size: 0.56rem;
+  }
+
+  /* Terminal */
+  .term-window {
+    max-height: 88vh;
+  }
+
+  .term-body {
+    font-size: 0.68rem;
+    min-height: 160px;
+  }
+}
+
+/* Very small phones */
+@media (max-width: 400px) {
+  .hero h1 {
+    font-size: clamp(2.4rem, 14vw, 3.4rem);
+  }
+
+  .hero--system h1 {
+    font-size: clamp(2.2rem, 12vw, 3rem);
+  }
+
+  .section-head h2 {
+    font-size: clamp(1.35rem, 6vw, 1.8rem);
+  }
+
+  .feature-title {
+    font-size: clamp(1.8rem, 8.5vw, 2.6rem);
+  }
+
+  .about-statement {
+    font-size: clamp(1.5rem, 7.5vw, 2.1rem);
+  }
+
+  .contact-mail {
+    font-size: clamp(1.2rem, 7vw, 1.7rem);
+  }
+
+  .system-nav button {
+    padding: 8px 9px;
+    font-size: 0.46rem;
+  }
+
+  .neural-layers span {
+    font-size: 0.36rem;
+  }
+
+  .site-nav a {
+    font-size: 0.46rem;
+  }
+
+  .now-grid {
+    gap: 10px;
+  }
+}
+
+/* Touch-friendly: larger tap targets on coarse pointers */
+@media (hover: none), (pointer: coarse) {
+  .system-nav button,
+  .btn,
+  .security-links a,
+  .text-link {
+    min-height: 44px;
+  }
+
+  .system-nav button {
+    min-height: 40px;
   }
 }

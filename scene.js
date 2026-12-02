@@ -2078,6 +2078,17 @@ function setupSystem(ui) {
   });
 
   const host = ui.host;
+
+  /* Mobile-aware layout: scale the solar system and widen the camera so the
+     planets stay inside a narrow portrait viewport instead of being cropped. */
+  const isMobile = () => window.innerWidth < 768;
+  const mobile = isMobile();
+  const orbitScale = mobile ? 0.65 : 1;
+  const cameraFov = mobile ? 62 : 42;
+  const cameraZ = mobile ? 9.0 : 15.5;
+  const cameraY = mobile ? 7.5 : 5.0;
+  const hitScale = mobile ? 2.0 : 1;
+
   const renderer = makeRenderer(host, lowPower ? 1 : 1.6);
 
   if (!renderer) {
@@ -2086,11 +2097,12 @@ function setupSystem(ui) {
   }
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 140);
-  camera.position.set(0, 5.0, 15.5);
+  const camera = new THREE.PerspectiveCamera(cameraFov, 1, 0.1, 140);
+  camera.position.set(0, cameraY, cameraZ);
 
   const system = new THREE.Group();
-  system.rotation.x = 0.1;
+  system.rotation.x = mobile ? 0.55 : 0.1;
+  if (mobile) system.scale.setScalar(orbitScale);
   scene.add(system);
 
   const sun = new THREE.Mesh(
@@ -2180,7 +2192,7 @@ function setupSystem(ui) {
     orbit.add(path);
 
     const hit = new THREE.Mesh(
-      new THREE.SphereGeometry(Math.max(0.6, data.radius * 2.4), 8, 8),
+      new THREE.SphereGeometry(Math.max(0.6, data.radius * 2.4 * hitScale), 8, 8),
       new THREE.MeshBasicMaterial({ visible: false })
     );
     hit.position.copy(mesh.position);
@@ -2484,14 +2496,18 @@ function setupSystem(ui) {
 
       /* frame every planet at roughly the same apparent size, and stand
          slightly to the side so the sun isn't directly behind it */
-      const dist = 0.55 + entry.data.radius * 5;
+      const dist = (0.55 + entry.data.radius * 5) * (mobile ? 0.55 : 1);
 
       offset.copy(planetPos).normalize().applyAxisAngle(up, 0.5).multiplyScalar(dist);
       desired.copy(planetPos).add(offset);
       desired.y += 0.55;
       lookAt.lerp(planetPos, 0.12);
     } else {
-      desired.set(pointer.x * 0.7, 4.2 - pointer.y * 0.6, 13.4);
+      if (mobile) {
+        desired.set(pointer.x * 0.4, 6.5 - pointer.y * 0.3, 7.5);
+      } else {
+        desired.set(pointer.x * 0.7, 4.2 - pointer.y * 0.6, 13.4);
+      }
       lookAt.lerp(origin, 0.08);
     }
 
