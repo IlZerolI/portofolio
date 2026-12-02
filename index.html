@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anur Krvavac — Software Engineer &amp; Security</title>
+  <meta name="description" content="Anur Krvavac — software engineer and security student in Sarajevo. Full-stack products, systems, networking and offensive security labs.">
+  <meta name="theme-color" content="#050507">
+  <script>document.documentElement.classList.add("has-js");</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/portrait.webp">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#work">Skip to work</a>
+
+  <!-- Boot sequence -->
+  <div class="boot" id="boot" aria-hidden="true">
+    <div class="boot-inner">
+      <span class="mono">AK — 2026</span>
+      <span class="boot-line"><i></i></span>
+    </div>
+  </div>
+
+  <div class="cursor" aria-hidden="true">
+    <span class="cursor-dot"></span>
+    <span class="cursor-ring"></span>
+  </div>
+
+  <div class="scroll-progress" aria-hidden="true"><span id="scrollProgress"></span></div>
+  <div class="particle-field" id="particleField" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header class="site-head" id="siteHead">
+    <a class="brand" href="#top" aria-label="Anur Krvavac — home">
+      <span class="brand-mark" aria-hidden="true">AK</span>
+      <span class="brand-text">Anur&nbsp;Krvavac</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="#work" data-nav="work"><span class="nav-index">01</span>Work</a>
+      <a href="#about" data-nav="about"><span class="nav-index">02</span>About</a>
+      <a href="#stack" data-nav="stack"><span class="nav-index">03</span>Stack</a>
+      <a href="#neural" data-nav="neural"><span class="nav-index">04</span>Neural</a>
+      <a href="#security" data-nav="security"><span class="nav-index">05</span>Security</a>
+      <a href="#contact" data-nav="contact"><span class="nav-index">06</span>Contact</a>
+    </nav>
+    <p class="status">
+      <span class="dot" aria-hidden="true"></span>
+      Available
+      <span class="sep" aria-hidden="true">/</span>
+      <time id="clock">Sarajevo</time>
+    </p>
+  </header>
+
+  <main>
+    <!-- ============================ HERO ============================ -->
+    <section class="hero hero--system" id="top" aria-labelledby="hero-title">
+      <div class="hero-stage" id="systemStage">
+        <div class="hero-canvas" id="systemObject"></div>
+      </div>
+
+      <div class="hero-copy">
+        <p class="eyebrow reveal">
+          <span class="mono">Sarajevo, BA</span>
+          <span class="eyebrow-rule" aria-hidden="true"></span>
+          <span>Software engineering · Security</span>
+        </p>
+
+        <h1 id="hero-title" class="reveal">
+          <span class="line">Anur</span>
+          <span class="line italic">Krvavac</span>
+        </h1>
+
+        <p class="hero-tagline reveal">Building beyond the ordinary.</p>
+
+        <p class="lead reveal">
+          I'm a developer working end to end — interfaces, the type, and the
+          Flask or Next.js underneath. Mostly I want to know how systems
+          actually work, from the map engine I'm writing from scratch to the
+          labs I break on the side.
+        </p>
+
+        <div class="hero-actions reveal">
+          <a class="btn btn-solid" href="#work" data-magnetic>
+            <span>Explore the work</span>
+            <span class="btn-arrow" aria-hidden="true">↓</span>
+          </a>
+          <a class="btn btn-ghost" href="#stack" data-magnetic>
+            <span>Technical stack</span>
+            <span class="btn-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <figure class="hero-portrait reveal" id="portrait">
+        <div class="portrait-frame">
+          <div class="portrait-inner">
+            <img src="assets/portrait.webp" alt="Anur Krvavac seated in a lecture hall, hand to his forehead" width="1086" height="1448" fetchpriority="high">
+            <span class="portrait-tint" aria-hidden="true"></span>
+            <span class="portrait-scan" aria-hidden="true"></span>
+            <span class="portrait-grid" aria-hidden="true"></span>
+          </div>
+          <span class="portrait-corner tl" aria-hidden="true"></span>
+          <span class="portrait-corner tr" aria-hidden="true"></span>
+          <span class="portrait-corner bl" aria-hidden="true"></span>
+          <span class="portrait-corner br" aria-hidden="true"></span>
+        </div>
+        <figcaption class="portrait-caption">
+          <span class="mono">Fig. 01 — Sarajevo</span>
+        </figcaption>
+      </figure>
+
+      <p class="hero-hint mono" id="systemHint">Hover a planet · click to fly</p>
+
+      <aside class="system-panel hero-panel" id="systemPanel" aria-live="polite">
+        <div class="system-panel-top">
+          <p class="system-kicker mono" id="systemKicker">System / 8 destinations</p>
+          <button class="system-reset mono" id="systemReset" type="button" hidden>← Overview</button>
+        </div>
+        <h2 class="system-name" id="systemName">Choose a destination</h2>
+        <p class="system-desc" id="systemDesc">Eight worlds, one site — fly to a planet to see what's there.</p>
+        <ul class="system-items" id="systemItems"></ul>
+        <a class="text-link" id="systemLink" href="#work" hidden>Jump to section <span aria-hidden="true">↗</span></a>
+
+        <div class="system-nav" id="systemNav" aria-label="Destinations">
+          <button type="button" data-planet="projects"><i style="--dot:#7b6bff" aria-hidden="true"></i>Projects</button>
+          <button type="button" data-planet="ryaexon"><i style="--dot:#a78bff" aria-hidden="true"></i>Ryaexon</button>
+          <button type="button" data-planet="skills"><i style="--dot:#5b8cff" aria-hidden="true"></i>Skills</button>
+          <button type="button" data-planet="design"><i style="--dot:#c78bff" aria-hidden="true"></i>Design</button>
+          <button type="button" data-planet="security"><i style="--dot:#ff6b8a" aria-hidden="true"></i>Security</button>
+          <button type="button" data-planet="labs"><i style="--dot:#ff9a6b" aria-hidden="true"></i>Labs</button>
+          <button type="button" data-planet="about"><i style="--dot:#38d6c4" aria-hidden="true"></i>About</button>
+          <button type="button" data-planet="contact"><i style="--dot:#e8b45a" aria-hidden="true"></i>Contact</button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ============================ MARQUEE ============================ -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Software engineering</span><span class="marquee-dot">◇</span>
+        <span>Cybersecurity</span><span class="marquee-dot">◇</span>
+        <span>Networking</span><span class="marquee-dot">◇</span>
+        <span>Operating systems</span><span class="marquee-dot">◇</span>
+        <span>Reverse engineering</span><span class="marquee-dot">◇</span>
+        <span>Full-stack</span><span class="marquee-dot">◇</span>
+        <span>Software engineering</span><span class="marquee-dot">◇</span>
+        <span>Cybersecurity</span><span class="marquee-dot">◇</span>
+        <span>Networking</span><span class="marquee-dot">◇</span>
+        <span>Operating systems</span><span class="marquee-dot">◇</span>
+        <span>Reverse engineering</span><span class="marquee-dot">◇</span>
+        <span>Full-stack</span><span class="marquee-dot">◇</span>
+      </div>
+    </div>
+
+    <!-- ============================ WORK ============================ -->
+    <section class="work" id="work" aria-labelledby="work-title">
+      <div class="section-head reveal">
+        <h2 id="work-title">Selected work</h2>
+        <p class="count"><span>05</span> projects · 2026</p>
+      </div>
+
+      <article class="feature reveal">
+        <div class="feature-copy">
+          <p class="feature-index mono">01 — In progress</p>
+          <h3 class="feature-title">Ryaexon</h3>
+          <p class="feature-sub">A mapping engine, built from the tiles up.</p>
+          <p class="feature-desc">
+            A map engine written from scratch for tiles, rendering and
+            interaction — no map library doing the hard part. The project I
+            spend most of my time in right now.
+          </p>
+          <ul class="tags" aria-label="Technology">
+            <li>Rendering</li>
+            <li>Tiles</li>
+            <li>Interaction</li>
+            <li>In progress</li>
+          </ul>
+          <a class="text-link" href="https://github.com/IlZerolI" target="_blank" rel="noopener">
+            GitHub profile <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <a class="feature-visual" href="https://github.com/IlZerolI" target="_blank" rel="noopener" data-tilt data-cursor="open">
+          <span class="feature-frame" aria-hidden="true"></span>
+          <img src="assets/work-01.jpg" alt="Glowing contour map with a highlighted route — Ryaexon cover" width="1248" height="832" loading="lazy">
+          <span class="feature-sheen" aria-hidden="true"></span>
+          <span class="feature-badge mono">Ryaexon / engine</span>
+        </a>
+      </article>
+
+      <div class="work-grid">
+        <article class="card reveal" data-tilt>
+          <a class="card-link" href="https://github.com/IlZerolI/star.buddy" target="_blank" rel="noopener" data-cursor="open">
+            <span class="card-visual">
+              <img src="assets/work-02.jpg" alt="Constellation over distant runway lights — Star.buddy cover" width="1248" height="832" loading="lazy">
+              <span class="card-index mono">02</span>
+              <span class="card-arrow" aria-hidden="true">↗</span>
+            </span>
+            <span class="card-body">
+              <span class="card-title">Star.buddy</span>
+              <span class="card-desc">Study &amp; travel opportunities, gathered in one place.</span>
+              <span class="card-stack mono">Next.js · TypeScript</span>
+            </span>
+          </a>
+        </article>
+
+        <article class="card reveal" data-tilt>
+          <a class="card-link" href="https://github.com/IlZerolI/nasilje-nije-sala" target="_blank" rel="noopener" data-cursor="open">
+            <span class="card-visual">
+              <img src="assets/work-03.jpg" alt="Empty classroom lit in violet — Nasilje nije šala cover" width="1248" height="832" loading="lazy">
+              <span class="card-index mono">03</span>
+              <span class="card-arrow" aria-hidden="true">↗</span>
+            </span>
+            <span class="card-body">
+              <span class="card-title">Nasilje nije šala</span>
+              <span class="card-desc">Anti-bullying education platform for schools in Bosnia.</span>
+              <span class="card-stack mono">HTML · CSS · JS</span>
+            </span>
+          </a>
+        </article>
+
+        <article class="card reveal" data-tilt>
+          <a class="card-link" href="https://github.com/IlZerolI/Lumify-media_player-" target="_blank" rel="noopener" data-cursor="open">
+            <span class="card-visual">
+              <img src="assets/work-04.jpg" alt="Violet and blue audio waveform — Lumify cover" width="1248" height="832" loading="lazy">
+              <span class="card-index mono">04</span>
+              <span class="card-arrow" aria-hidden="true">↗</span>
+            </span>
+            <span class="card-body">
+              <span class="card-title">Lumify</span>
+              <span class="card-desc">A self-hosted media player with its own ambient synthesizer.</span>
+              <span class="card-stack mono">Flask · Vanilla JS</span>
+            </span>
+          </a>
+        </article>
+
+        <article class="card reveal" data-tilt>
+          <a class="card-link" href="https://github.com/IlZerolI/crm" target="_blank" rel="noopener" data-cursor="open">
+            <span class="card-visual">
+              <img src="assets/work-05.jpg" alt="Glowing node network above a grid — CRM cover" width="1248" height="832" loading="lazy">
+              <span class="card-index mono">05</span>
+              <span class="card-arrow" aria-hidden="true">↗</span>
+            </span>
+            <span class="card-body">
+              <span class="card-title">CRM</span>
+              <span class="card-desc">Customers, leads and pipeline in a compact Flask application.</span>
+              <span class="card-stack mono">Flask · Python</span>
+            </span>
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================ 3D BAND ============================ -->
+    <div class="object-band" aria-hidden="true">
+      <div class="band-object" id="bandObject"></div>
+      <div class="band-caption">
+        <span class="mono">Fig. 02</span>
+        <span class="mono">Drag to orbit · click to pulse</span>
+      </div>
+    </div>
+
+    <!-- ============================ ABOUT ============================ -->
+    <section class="about" id="about" aria-labelledby="about-title">
+      <div class="section-head reveal">
+        <h2 id="about-title">About</h2>
+        <p class="count">Short version</p>
+      </div>
+
+      <p class="about-statement reveal">
+        I care less about <em>using</em> a system<br>
+        than about knowing <span class="accent">how it works.</span>
+      </p>
+
+      <div class="about-grid">
+        <p class="about-copy reveal">
+          I'm Anur — a developer in Sarajevo working across the whole product:
+          the interface, the type, and the Flask, SQLite or Next.js underneath.
+          Lately that means Star.study, an anti-bullying platform for schools
+          in Bosnia, a self-hosted media player with its own ambient
+          synthesizer, and most of my time, a map engine built from scratch.
+        </p>
+        <p class="about-copy reveal">
+          The other half of the work is security. I work through offensive
+          labs on TryHackMe and Hack The Box — web exploitation, networking,
+          privilege escalation — and I'm drawn to the layer underneath:
+          operating systems, packet flow, and taking software apart to see
+          why it behaves the way it does.
+        </p>
+      </div>
+
+      <dl class="stats reveal">
+        <div><dt>Based in</dt><dd>Sarajevo, BA</dd></div>
+        <div><dt>Working</dt><dd>Freelance</dd></div>
+        <div><dt>Stack</dt><dd>Python · TypeScript</dd></div>
+        <div><dt>Focus</dt><dd>Products &amp; security</dd></div>
+      </dl>
+
+      <div class="interests reveal">
+        <p class="subhead mono">Depth index</p>
+        <ol class="interest-list">
+          <li><span class="interest-index mono">01</span><span class="interest-name">Software engineering</span><span class="interest-note">Products end to end</span></li>
+          <li><span class="interest-index mono">02</span><span class="interest-name">Cybersecurity</span><span class="interest-note">Offensive labs</span></li>
+          <li><span class="interest-index mono">03</span><span class="interest-name">Networking</span><span class="interest-note">Protocols &amp; topology</span></li>
+          <li><span class="interest-index mono">04</span><span class="interest-name">Operating systems</span><span class="interest-note">Linux internals</span></li>
+          <li><span class="interest-index mono">05</span><span class="interest-name">Reverse engineering</span><span class="interest-note">Reading the binary</span></li>
+        </ol>
+      </div>
+
+      <div class="services reveal">
+        <p class="subhead mono">What I do</p>
+        <div class="service-grid">
+          <div class="service">
+            <h3>Design</h3>
+            <ul>
+              <li>Product &amp; interface design</li>
+              <li>Design systems</li>
+              <li>Prototyping</li>
+              <li>Type &amp; layout</li>
+            </ul>
+          </div>
+          <div class="service">
+            <h3>Engineering</h3>
+            <ul>
+              <li>Next.js &amp; TypeScript front-ends</li>
+              <li>Flask &amp; Python back-ends</li>
+              <li>SQLite, Docker, Cloudflare Workers</li>
+              <li>Accessibility &amp; performance</li>
+            </ul>
+          </div>
+          <div class="service">
+            <h3>Direction</h3>
+            <ul>
+              <li>Identity &amp; visual language</li>
+              <li>Brand websites</li>
+              <li>Art direction</li>
+              <li>Product critique</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ STACK ============================ -->
+    <section class="stack" id="stack" aria-labelledby="stack-title">
+      <div class="section-head reveal">
+        <h2 id="stack-title">Technical ecosystem</h2>
+        <p class="count">Interactive · drag to explore</p>
+      </div>
+
+      <div class="stack-layout">
+        <div class="stack-stage" id="stackStage">
+          <div class="stack-canvas" id="stackObject"></div>
+          <div class="stack-hint mono" id="stackHint">Hover a node</div>
+          <div class="stack-legend" aria-hidden="true">
+            <span data-cat="language">Language</span>
+            <span data-cat="frontend">Frontend</span>
+            <span data-cat="backend">Backend</span>
+            <span data-cat="data">Data</span>
+            <span data-cat="systems">Systems</span>
+            <span data-cat="security">Security</span>
+            <span data-cat="craft">Craft</span>
+          </div>
+        </div>
+
+        <aside class="stack-panel" id="stackPanel" aria-live="polite">
+          <p class="stack-panel-kicker mono" id="stackCat">Stack / 21 nodes</p>
+          <h3 class="stack-panel-title" id="stackName">The ecosystem</h3>
+          <p class="stack-panel-body" id="stackDesc">
+            Everything I use sits in one connected graph — drag the field,
+            hover a node, and you'll see what it is and where it fits.
+          </p>
+          <ul class="stack-panel-tags" id="stackTags">
+            <li>Drag</li><li>Hover</li><li>Read</li>
+          </ul>
+        </aside>
+      </div>
+
+      <!-- Readable version, and the fallback when WebGL is unavailable -->
+      <div class="stack-fallback" id="stackFallback">
+        <div>
+          <h3>Languages &amp; frontend</h3>
+          <p>Python · JavaScript · TypeScript · Next.js · HTML · CSS · Three.js</p>
+        </div>
+        <div>
+          <h3>Backend &amp; data</h3>
+          <p>Flask · SQLite · Cloudflare Workers</p>
+        </div>
+        <div>
+          <h3>Systems &amp; tools</h3>
+          <p>Linux · Bash · Git · Docker · Figma</p>
+        </div>
+        <div>
+          <h3>Security</h3>
+          <p>Networking · Pentesting labs · Reverse engineering · TryHackMe · Hack The Box</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ NEURAL ============================ -->
+    <section class="neural" id="neural" aria-labelledby="neural-title">
+      <div class="section-head reveal">
+        <h2 id="neural-title">Neural</h2>
+        <p class="count">Tokens · attention · inference</p>
+      </div>
+
+      <div class="neural-grid">
+        <div class="neural-stage reveal" id="neuralStage">
+          <div class="neural-canvas" id="neuralObject"></div>
+          <span class="neural-badge mono">Fig. 04 — forward pass</span>
+          <p class="neural-hint mono">Click the network · run it</p>
+          <div class="neural-layers mono" aria-hidden="true">
+            <span>Tokens</span>
+            <span>Embed</span>
+            <span>Attention</span>
+            <span>Attention</span>
+            <span>MLP</span>
+            <span>Logits</span>
+          </div>
+        </div>
+
+        <div class="neural-side">
+          <div class="neural-story reveal">
+            <h3>How a model actually thinks.</h3>
+            <p>
+              I built a small AI once — small enough to watch every weight move.
+              After that, big models stopped being magic: tokens become vectors,
+              attention decides what matters, and every next word is just the
+              strongest voice in a distribution.
+            </p>
+          </div>
+
+          <div class="neural-panel reveal" id="neuralPanel">
+            <div class="neural-panel-top">
+              <p class="neural-kicker mono">Next token / illustration</p>
+              <button class="neural-run mono" id="neuralRun" type="button">Run ▸</button>
+            </div>
+            <p class="neural-prompt mono">› the best way to learn a system is to</p>
+            <p class="neural-token" id="neuralToken">build it</p>
+            <ul class="neural-bars" id="neuralBars"></ul>
+            <p class="neural-note mono">Softmax over 5 candidates · demo, not a live model</p>
+          </div>
+
+          <ul class="neural-tags reveal">
+            <li>Tokenization</li><li>Embeddings</li><li>Multi-head attention</li>
+            <li>Residual stream</li><li>MLP blocks</li><li>Softmax</li>
+            <li>Backpropagation</li><li>LoRA fine-tuning</li><li>Inference</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ SECURITY ============================ -->
+    <section class="security" id="security" aria-labelledby="security-title">
+      <div class="section-head reveal">
+        <h2 id="security-title">Security</h2>
+        <p class="count">Labs &amp; practice</p>
+      </div>
+
+      <div class="security-grid">
+        <div class="security-copy-wrap">
+          <p class="security-copy reveal">
+            I spend time on the other side of the code too — working through
+            offensive security labs: web exploitation, networking, privilege
+            escalation. It makes me a more suspicious developer, which is
+            usually the point: input handling, auth and what an attacker sees
+            first all get checked before a project ships.
+          </p>
+
+          <ul class="security-links reveal">
+            <li>
+              <a href="https://tryhackme.com/p/Zeroi" target="_blank" rel="noopener">
+                <span class="name">TryHackMe</span>
+                <span class="handle mono">/p/Zeroi</span>
+                <span class="arrow" aria-hidden="true">↗</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://profile.hackthebox.com/profile/019d63d1-2712-70f4-8cf2-c24aabda8ba6" target="_blank" rel="noopener">
+                <span class="name">Hack The Box</span>
+                <span class="handle mono">Profile</span>
+                <span class="arrow" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="topology reveal" aria-hidden="true">
+          <svg viewBox="0 0 420 340" fill="none" role="presentation">
+            <g class="topo-grid">
+              <path d="M0 60H420M0 140H420M0 220H420M0 300H420" />
+              <path d="M70 0V340M160 0V340M250 0V340M340 0V340" />
+            </g>
+            <g class="topo-edges">
+              <path d="M84 250 L168 196 L250 232 L336 158" />
+              <path d="M168 196 L206 108 L306 92" />
+              <path d="M250 232 L306 92" />
+              <path d="M84 250 L134 302 L246 300" />
+              <path d="M246 300 L336 158" />
+              <path d="M206 108 L118 78" />
+            </g>
+            <g class="topo-packets">
+              <path d="M84 250 L168 196 L250 232 L336 158" />
+              <path d="M168 196 L206 108 L306 92" />
+              <path d="M84 250 L134 302 L246 300 L336 158" />
+            </g>
+            <g class="topo-nodes">
+              <circle cx="84" cy="250" r="5" />
+              <circle cx="118" cy="78" r="4" />
+              <circle cx="168" cy="196" r="7" />
+              <circle cx="206" cy="108" r="4" />
+              <circle cx="250" cy="232" r="5" />
+              <circle cx="306" cy="92" r="6" />
+              <circle cx="336" cy="158" r="4" />
+              <circle cx="134" cy="302" r="4" />
+              <circle cx="246" cy="300" r="3" />
+            </g>
+            <g class="topo-labels">
+              <text x="84" y="274">edge</text>
+              <text x="168" y="220">core</text>
+              <text x="306" y="116">host</text>
+              <text x="336" y="182">svc</text>
+              <text x="118" y="68">dns</text>
+            </g>
+          </svg>
+          <p class="topo-caption mono">Fig. 03 — abstract topology, not live data</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ NOW ============================ -->
+    <section class="now" id="now" aria-labelledby="now-title">
+      <div class="section-head reveal">
+        <h2 id="now-title">Now</h2>
+        <p class="count">What I'm into lately</p>
+      </div>
+
+      <div class="now-grid">
+        <div class="now-item reveal">
+          <p class="now-kicker mono">Building</p>
+          <h3>Ryaexon</h3>
+          <p class="now-desc">A map engine from scratch — tiles, rendering, interaction. Still the project I spend most of my time in.</p>
+        </div>
+        <div class="now-item reveal">
+          <p class="now-kicker mono">Studying</p>
+          <h3>Offensive security</h3>
+          <p class="now-desc">Working through web exploitation and privilege escalation labs on TryHackMe and Hack The Box.</p>
+        </div>
+        <div class="now-item reveal">
+          <p class="now-kicker mono">Exploring</p>
+          <h3>LLMs &amp; agents</h3>
+          <p class="now-desc">Building small models and agent loops to understand attention, inference and tool use from the inside.</p>
+        </div>
+        <div class="now-item reveal">
+          <p class="now-kicker mono">Reading</p>
+          <h3>Operating systems</h3>
+          <p class="now-desc">Linux internals, packet flow, and how software behaves when you take it apart.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ CONTACT ============================ -->
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="contact-object" id="contactObject" aria-hidden="true"></div>
+      <div class="section-head reveal">
+        <h2 id="contact-title">Contact</h2>
+        <p class="count">Open for 2026</p>
+      </div>
+
+      <p class="contact-lead reveal">Have a project, a half-idea, or a site that needs rebuilding?</p>
+
+      <a class="contact-mail reveal" href="mailto:krvavacanur@gmail.com" data-magnetic data-cursor="mail">
+        krvavacanur@gmail.com
+      </a>
+
+      <div class="contact-foot reveal">
+        <ul class="socials">
+          <li><a href="https://github.com/IlZerolI" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></li>
+          <li><a href="https://www.instagram.com/anur_kc/" target="_blank" rel="noopener">Instagram <span aria-hidden="true">↗</span></a></li>
+          <li><a href="mailto:krvavacanur@gmail.com">Email <span aria-hidden="true">↗</span></a></li>
+        </ul>
+        <p class="contact-note mono">Sarajevo · CET/CEST · replies within a day</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <p>© <span id="year">2026</span> Anur Krvavac</p>
+    <p class="mono">Designed &amp; built in Sarajevo</p>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+
+  <!-- Hidden terminal easter egg -->
+  <div class="term-overlay" id="termOverlay" aria-hidden="true">
+    <div class="term-window">
+      <div class="term-bar">
+        <span class="term-dot red"></span>
+        <span class="term-dot yellow"></span>
+        <span class="term-dot green"></span>
+        <span class="term-title mono">anur@portfolio ~ %</span>
+        <button class="term-close" id="termClose" type="button" aria-label="Close terminal">×</button>
+      </div>
+      <div class="term-body" id="termBody"></div>
+      <div class="term-input-row">
+        <span class="term-prompt mono">❯</span>
+        <input class="term-input mono" id="termInput" type="text" autocomplete="off" spellcheck="false" placeholder="type help...">
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
+  <script type="module" src="scene.js"></script>
+</body>
+</html>
