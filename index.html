@@ -10,11 +10,11 @@
   <meta property="og:title" content="Anur Krvavac — Software Engineer &amp; Security">
   <meta property="og:description" content="Full-stack products, systems, networking and offensive security labs.">
   <meta property="og:url" content="https://IlZerolI.github.io/portofolio/">
-  <meta property="og:image" content="https://IlZerolI.github.io/portofolio/assets/work-01.jpg">
+  <meta property="og:image" content="https://IlZerolI.github.io/portofolio/assets/og-share.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Anur Krvavac — Software Engineer &amp; Security">
   <meta name="twitter:description" content="Full-stack products, systems, networking and offensive security labs.">
-  <meta name="twitter:image" content="https://IlZerolI.github.io/portofolio/assets/work-01.jpg">
+  <meta name="twitter:image" content="https://IlZerolI.github.io/portofolio/assets/og-share.jpg">
   <script>document.documentElement.classList.add("has-js");</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -325,6 +325,52 @@
       </div>
     </section>
 
+    <!-- ============================ CASE STUDIES ============================ -->
+    <section class="cases" id="cases" aria-labelledby="cases-title">
+      <div class="section-head reveal">
+        <h2 id="cases-title">Case studies</h2>
+        <p class="count">Short write-ups</p>
+      </div>
+
+      <div class="cases-grid">
+        <details class="case reveal">
+          <summary>
+            <span class="case-index mono">01</span>
+            <span class="case-title">Map Engine</span>
+            <span class="case-tag mono">Cesium · Geospatial</span>
+          </summary>
+          <div class="case-body">
+            <p><strong>What it is.</strong> An interactive mapping application built on Cesium with geospatial visualization, location search, clustering and camera controls.</p>
+            <p><strong>What I learned.</strong> How a 3D globe renders tiles, how camera and clustering work together, and why search UX matters on maps.</p>
+          </div>
+        </details>
+
+        <details class="case reveal">
+          <summary>
+            <span class="case-index mono">02</span>
+            <span class="case-title">Blacksite</span>
+            <span class="case-tag mono">Security · Desktop</span>
+          </summary>
+          <div class="case-body">
+            <p><strong>What it is.</strong> A cybersecurity desktop application focused on network topology and infrastructure visualization and analysis.</p>
+            <p><strong>What I learned.</strong> How to model a network as a graph, how to present topology clearly, and how security tooling UX differs from web apps.</p>
+          </div>
+        </details>
+
+        <details class="case reveal">
+          <summary>
+            <span class="case-index mono">03</span>
+            <span class="case-title">Anatomia</span>
+            <span class="case-tag mono">3D · Education</span>
+          </summary>
+          <div class="case-body">
+            <p><strong>What it is.</strong> A 3D anatomy and education app for interactive anatomical exploration.</p>
+            <p><strong>What I learned.</strong> Loading and interacting with 3D models in the browser, and keeping an educational tool usable on low-end devices.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
     <!-- ============================ 3D BAND ============================ -->
     <div class="object-band" aria-hidden="true">
       <div class="band-object" id="bandObject"></div>
@@ -481,6 +527,18 @@
           <p>Networking · Pentesting · Ethical hacking · Application security · Local LLMs · AI agents</p>
         </div>
       </div>
+
+      <div class="skills-proof reveal">
+        <h3 class="skills-proof-title">Skills in practice</h3>
+        <ul class="skills-proof-list">
+          <li><span class="mono">Cesium · Geospatial</span> — Map Engine</li>
+          <li><span class="mono">Next.js · TypeScript</span> — Star.buddy</li>
+          <li><span class="mono">Flask · Python</span> — Lumify, CRM</li>
+          <li><span class="mono">3D · WebGL</span> — Anatomia, this site</li>
+          <li><span class="mono">Security · Topology</span> — Blacksite, Aftermath</li>
+          <li><span class="mono">AI · Agents</span> — Local LLM experiments</li>
+        </ul>
+      </div>
     </section>
 
     <!-- ============================ NEURAL ============================ -->
@@ -619,7 +677,7 @@
     <section class="now" id="now" aria-labelledby="now-title">
       <div class="section-head reveal">
         <h2 id="now-title">Now</h2>
-        <p class="count">What I'm into lately</p>
+        <p class="count">What I'm into lately · updated Dec 2026</p>
       </div>
 
       <div class="now-grid">
@@ -659,6 +717,15 @@
       <a class="contact-mail reveal" href="mailto:krvavacanur@gmail.com" data-magnetic data-cursor="mail">
         krvavacanur@gmail.com
       </a>
+
+      <form class="contact-form reveal" action="mailto:krvavacanur@gmail.com" method="post" enctype="text/plain">
+        <input type="text" name="name" placeholder="Your name" required>
+        <input type="email" name="email" placeholder="Your email" required>
+        <textarea name="message" placeholder="Tell me about the project" rows="4" required></textarea>
+        <button type="submit" class="btn btn-solid"><span>Send email</span></button>
+      </form>
+
+      <a class="text-link reveal" href="https://cal.com/" target="_blank" rel="noopener">Book a 20-min call ↗</a>
 
       <div class="contact-foot reveal">
         <ul class="socials">

@@ -3389,3 +3389,27 @@ main > section {
     min-height: 40px;
   }
 }
+
+/* ============================ SKILLS PROOF ============================ */
+.skills-proof { margin-top: 2rem; }
+.skills-proof-title { font-size: 1.1rem; margin-bottom: 0.8rem; }
+.skills-proof-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+.skills-proof-list li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.95rem; }
+.skills-proof-list li span { color: var(--ink-dim); }
+
+/* ============================ CONTACT FORM ============================ */
+.contact-form { display: grid; gap: 0.8rem; max-width: 520px; margin: 2rem auto; }
+.contact-form input, .contact-form textarea { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 0.8rem 1rem; color: var(--ink); font: inherit; }
+.contact-form input:focus, .contact-form textarea:focus { outline: none; border-color: var(--accent); }
+.contact-form button { justify-self: start; }
+
+/* ============================ CASE STUDIES ============================ */
+.cases-grid { display: grid; gap: 1rem; max-width: 900px; margin: 0 auto; }
+.case { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 0; overflow: hidden; }
+.case summary { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; cursor: pointer; list-style: none; }
+.case summary::-webkit-details-marker { display: none; }
+.case-index { color: var(--ink-dim); font-size: 0.8rem; }
+.case-title { font-weight: 600; flex: 1; }
+.case-tag { color: var(--ink-dim); font-size: 0.8rem; }
+.case-body { padding: 0 1.2rem 1.2rem; color: var(--ink-dim); line-height: 1.6; }
+.case-body p { margin: 0.6rem 0; }
