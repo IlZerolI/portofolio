@@ -522,6 +522,7 @@ const CATEGORIES = {
   data: { label: "Data", color: 0xe8b45a },
   systems: { label: "Systems", color: 0xa6aabd },
   security: { label: "Security", color: 0xff6b8a },
+  ai: { label: "AI", color: 0xe8b45a },
   craft: { label: "Craft", color: 0xc78bff }
 };
 
@@ -546,7 +547,20 @@ const STACK = [
   { name: "Operating systems", cat: "systems", desc: "Processes, memory and the boundary between software and hardware." },
   { name: "TryHackMe", cat: "security", desc: "Guided rooms and labs that keep the security side sharp." },
   { name: "Hack The Box", cat: "security", desc: "Harder, less guided machines — enumeration and exploitation." },
-  { name: "Figma", cat: "craft", desc: "Where interfaces start, before any of the code exists." }
+  { name: "Figma", cat: "craft", desc: "Where interfaces start, before any of the code exists." },
+  { name: "Rust", cat: "language", desc: "Systems-level work and performance-critical code." },
+  { name: "C", cat: "language", desc: "Low-level programming and understanding how machines really run." },
+  { name: "C++", cat: "language", desc: "Performance-focused software and deeper systems work." },
+  { name: "SQL", cat: "language", desc: "Querying and shaping data across projects." },
+  { name: "PowerShell", cat: "systems", desc: "Automation and administration on Windows environments." },
+  { name: "React", cat: "frontend", desc: "Component-driven interfaces, including Blacksite." },
+  { name: "FastAPI", cat: "backend", desc: "Python back-ends with typed, async APIs." },
+  { name: "SQLAlchemy", cat: "data", desc: "Python ORM for structured, relational data models." },
+  { name: "Wireshark", cat: "systems", desc: "Capturing and reading network traffic by hand." },
+  { name: "Ethical hacking", cat: "security", desc: "Offensive concepts practiced in controlled labs." },
+  { name: "Application security", cat: "security", desc: "Input handling, auth and what an attacker sees first." },
+  { name: "Local LLMs", cat: "ai", desc: "Running and experimenting with models on my own hardware." },
+  { name: "AI agents", cat: "ai", desc: "Agent loops, tool use and automation built from the inside." }
 ];
 
 const STACK_EDGES = [
@@ -581,7 +595,25 @@ const STACK_EDGES = [
   ["Networking", "Cloudflare Workers"],
   ["Figma", "CSS"],
   ["Figma", "HTML"],
-  ["SQLite", "Next.js"]
+  ["SQLite", "Next.js"],
+  ["Python", "Rust"],
+  ["Rust", "C"],
+  ["C", "C++"],
+  ["SQL", "SQLite"],
+  ["SQL", "Python"],
+  ["PowerShell", "Bash"],
+  ["PowerShell", "Linux"],
+  ["React", "TypeScript"],
+  ["React", "Next.js"],
+  ["FastAPI", "Python"],
+  ["FastAPI", "Flask"],
+  ["SQLAlchemy", "SQL"],
+  ["SQLAlchemy", "Python"],
+  ["Wireshark", "Networking"],
+  ["Ethical hacking", "Pentesting labs"],
+  ["Application security", "Ethical hacking"],
+  ["Local LLMs", "AI agents"],
+  ["AI agents", "Python"]
 ];
 
 function labelTexture(text) {
@@ -1975,8 +2007,8 @@ const SYSTEM = [
     phase: 4.4,
     moons: 1,
     kicker: "Destination 07 · About",
-    desc: "Sarajevo-based, working freelance across product and security — the interface, the type and the Flask or Next.js underneath.",
-    items: ["Based in Sarajevo, BA", "Freelance", "Python · TypeScript", "Products & security"],
+    desc: "Vogošća-based student developer across product and security — the interface, the type and the Flask or Next.js underneath.",
+    items: ["Based in Vogošća, BA", "Srednjoškolski centar Vogošća", "Python · TypeScript · Rust", "AI · Security · Full-stack"],
     link: "#about",
     cta: "About me"
   },
