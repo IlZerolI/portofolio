@@ -350,7 +350,7 @@
     },
     about: () => {
       termOut("Anur Krvavac — Software Engineer & Security");
-      termOut("Based in Vogošća, BA, student at Srednjoškolski centar Vogošća");
+      termOut("Based in Sarajevo, BA, secondary school student");
       termOut("Focus: products, TypeScript / Python, offensive security");
     },
     work: () => {

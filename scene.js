@@ -2007,8 +2007,8 @@ const SYSTEM = [
     phase: 4.4,
     moons: 1,
     kicker: "Destination 07 · About",
-    desc: "Vogošća-based student developer across product and security — the interface, the type and the Flask or Next.js underneath.",
-    items: ["Based in Vogošća, BA", "Srednjoškolski centar Vogošća", "Python · TypeScript · Rust", "AI · Security · Full-stack"],
+    desc: "Sarajevo-based student developer across product and security — the interface, the type and the Flask or Next.js underneath.",
+    items: ["Based in Sarajevo, BA", "Secondary school student", "Python · TypeScript · Rust", "AI · Security · Full-stack"],
     link: "#about",
     cta: "About me"
   },
