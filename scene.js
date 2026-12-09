@@ -1944,10 +1944,10 @@ const SYSTEM = [
     speed: 0.18,
     phase: 0.6,
     kicker: "Destination 01 · Projects",
-    desc: "Five real builds: a map engine written from the tiles up, a study platform, an anti-bullying site, a media player and a CRM.",
+    desc: "Nine real builds: a mapping app, a study platform, an anti-bullying site, a media player, a CRM and more.",
     items: [
-      "Ryaexon — map engine, tiles and rendering",
-      "Star.study — Next.js · TypeScript",
+      "Map Engine — Cesium · geospatial",
+      "Star.buddy — Next.js · TypeScript",
       "Nasilje nije šala — HTML · CSS · JS",
       "Lumify — Flask · Vanilla JS",
       "CRM — Flask · Python"
@@ -2027,8 +2027,8 @@ const SYSTEM = [
     cta: "Contact"
   },
   {
-    id: "ryaexon",
-    name: "Ryaexon",
+    id: "mapengine",
+    name: "Map Engine",
     color: 0xa78bff,
     radius: 0.36,
     orbit: 3.6,
@@ -2036,9 +2036,9 @@ const SYSTEM = [
     phase: 1.5,
     ring: true,
     moons: 1,
-    kicker: "Destination 02 · Ryaexon",
-    desc: "A map engine written from scratch for tiles, rendering and interaction — no map library doing the hard part.",
-    items: ["Tiles & rendering", "Interaction", "In progress", "GitHub profile"],
+    kicker: "Destination 02 · Map Engine",
+    desc: "An interactive mapping app built with Cesium — geospatial visualization, search, clustering and camera controls.",
+    items: ["Cesium", "Geospatial", "Search", "Clustering"],
     link: "#work",
     cta: "See it in the work"
   },

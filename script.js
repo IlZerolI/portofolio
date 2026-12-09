@@ -355,7 +355,7 @@
     },
     work: () => {
       termOut("Current projects:");
-      termOut("  Ryaexon — map engine from scratch");
+      termOut("  Map Engine — interactive mapping with Cesium");
       termOut("  Star.study — Next.js · TypeScript");
       termOut("  Nasilje nije šala — anti-bullying platform");
       termOut("  Lumify — self-hosted media player");
