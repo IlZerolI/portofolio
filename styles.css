@@ -3413,3 +3413,7 @@ main > section {
 .case-tag { color: var(--ink-dim); font-size: 0.8rem; }
 .case-body { padding: 0 1.2rem 1.2rem; color: var(--ink-dim); line-height: 1.6; }
 .case-body p { margin: 0.6rem 0; }
+
+/* ============================ CARD DEMO LINK ============================ */
+.card-demo-link { display: inline-block; margin: 0.6rem 1.2rem 1rem; font-size: 0.85rem; color: var(--accent); text-decoration: none; }
+.card-demo-link:hover { text-decoration: underline; }
