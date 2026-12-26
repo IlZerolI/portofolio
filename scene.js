@@ -2666,130 +2666,6 @@ function setupSystem(ui) {
   if (!reduceMotion) start();
 }
 
-/* ---------------------------------------------------------
-   Solar: a small interactive solar system
---------------------------------------------------------- */
-function mountSolar(container) {
-  if (!container) return;
-
-  const renderer = makeRenderer(container, isMobileWidth() ? 1 : 1.5);
-  if (!renderer) return;
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-  camera.position.set(0, 5, 16);
-
-  const system = new THREE.Group();
-  scene.add(system);
-
-  // starfield
-  const starCount = isMobileWidth() ? 180 : 500;
-  const starGeo = new THREE.BufferGeometry();
-  const starPos = new Float32Array(starCount * 3);
-  for (let i = 0; i < starCount; i++) {
-    starPos[i*3] = (Math.random() - 0.5) * 70;
-    starPos[i*3+1] = (Math.random() - 0.5) * 50;
-    starPos[i*3+2] = (Math.random() - 0.5) * 70;
-  }
-  starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
-  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xb8c4ff, size: 0.07, transparent: true, opacity: 0.7 }));
-  scene.add(stars);
-
-  scene.add(new THREE.AmbientLight(0x9aa2c8, 0.7));
-
-  const sun = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.7, 2),
-    new THREE.MeshStandardMaterial({ color: 0xffd8b0, emissive: 0xffb066, emissiveIntensity: 2.0, roughness: 0.4 })
-  );
-  system.add(sun);
-
-  const sunGlow = glowSprite ? glowSprite(0xffbe7a, 4.0, 0.45) : null;
-  if (sunGlow) system.add(sunGlow);
-
-  const sunLight = new THREE.PointLight(0xffc98a, 80, 50, 2);
-  system.add(sunLight);
-
-  const planets = [
-    { r: 0.18, orbit: 2.4, speed: 0.35, color: 0x5b8cff },
-    { r: 0.26, orbit: 3.6, speed: 0.22, color: 0x38d6c4 },
-    { r: 0.22, orbit: 4.8, speed: 0.16, color: 0xff6b8a },
-    { r: 0.32, orbit: 6.0, speed: 0.11, color: 0xc78bff },
-    { r: 0.28, orbit: 7.2, speed: 0.08, color: 0xff9a6b },
-    { r: 0.2, orbit: 8.4, speed: 0.06, color: 0xe8b45a },
-  ];
-
-  const orbits = [];
-  planets.forEach((p) => {
-    const orbit = new THREE.Group();
-    orbit.rotation.x = (Math.random() - 0.5) * 0.3;
-    system.add(orbit);
-    const mesh = new THREE.Mesh(
-      new THREE.SphereGeometry(p.r, 16, 16),
-      new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.6, metalness: 0.1 })
-    );
-    mesh.position.x = p.orbit;
-    orbit.add(mesh);
-
-    // orbit ring inside the orbit group so it tilts with the orbit
-    const ringGeo = new THREE.RingGeometry(p.orbit - 0.02, p.orbit + 0.02, 64);
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.1, side: THREE.DoubleSide });
-    const ring = new THREE.Mesh(ringGeo, ringMat);
-    ring.rotation.x = Math.PI / 2;
-    orbit.add(ring);
-
-    orbits.push({ orbit, mesh, speed: p.speed, phase: Math.random() * Math.PI * 2 });
-  });
-
-  let dragging = false, lastX = 0, lastY = 0;
-  const onDown = (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; };
-  const onMove = (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - lastX;
-    const dy = e.clientY - lastY;
-    system.rotation.y += dx * 0.005;
-    system.rotation.x += dy * 0.005;
-    lastX = e.clientX; lastY = e.clientY;
-  };
-  const onUp = () => { dragging = false; };
-  container.addEventListener("pointerdown", onDown);
-  window.addEventListener("pointermove", onMove);
-  window.addEventListener("pointerup", onUp);
-
-  const clock = new THREE.Clock();
-  let frameId = 0;
-
-  const resize = () => {
-    const w = container.clientWidth || 1;
-    const h = container.clientHeight || 1;
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w, h, false);
-  };
-  resize();
-  window.addEventListener("resize", resize);
-
-  const animate = () => {
-    frameId = requestAnimationFrame(animate);
-    const t = clock.getElapsedTime();
-    orbits.forEach((o) => { o.orbit.rotation.y = t * o.speed + o.phase; });
-    sun.rotation.y = t * 0.2;
-    stars.rotation.y = t * 0.005;
-    if (!dragging && !reduceMotion) system.rotation.y += 0.0008;
-    renderer.render(scene, camera);
-  };
-
-  const start = () => { if (frameId) return; clock.start(); animate(); };
-  const stop = () => { if (!frameId) return; cancelAnimationFrame(frameId); frameId = 0; };
-
-  watchVisibility(container, start, stop);
-
-  if (reduceMotion) {
-    renderer.render(scene, camera);
-  } else {
-    start();
-  }
-}
-
 function mountWinter(container) {
   if (!container) return;
 
@@ -2798,7 +2674,8 @@ function mountWinter(container) {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-  camera.position.set(0, 4, 9);
+  camera.position.set(0, 3, 7);
+  camera.lookAt(0, 0, 0);
 
   const group = new THREE.Group();
   scene.add(group);
@@ -2826,11 +2703,11 @@ function mountWinter(container) {
   const crystals = [];
   const crystalCount = isMobileWidth() ? 6 : 10;
   for (let i = 0; i < crystalCount; i++) {
-    const h = 0.6 + Math.random() * 1.6;
+    const h = 1.0 + Math.random() * 2.0;
     const geo = new THREE.ConeGeometry(0.12 + Math.random() * 0.18, h, 5);
     const m = new THREE.Mesh(geo, crystalMat);
     const a = Math.random() * Math.PI * 2;
-    const rad = 0.3 + Math.random() * 1.2;
+    const rad = 0.5 + Math.random() * 1.6;
     m.position.set(Math.cos(a) * rad, h * 0.5 - 0.4, Math.sin(a) * rad);
     m.rotation.set((Math.random() - 0.5) * 0.6, Math.random() * Math.PI, (Math.random() - 0.5) * 0.6);
     group.add(m);
@@ -2844,6 +2721,19 @@ function mountWinter(container) {
   );
   base.position.y = -0.5;
   group.add(base);
+
+
+  // center and scale the cluster to fill ~60% of the stage height
+  const box = new THREE.Box3().setFromObject(group);
+  const size3 = new THREE.Vector3();
+  box.getSize(size3);
+  const center = new THREE.Vector3();
+  box.getCenter(center);
+  group.position.sub(center);
+  const targetH = 2.6;
+  const scale = size3.y > 0 ? targetH / size3.y : 1;
+  group.scale.setScalar(scale);
+  group.position.multiplyScalar(scale);
 
   // snow particles drifting inside
   const snowCount = isMobileWidth() ? 60 : 150;
@@ -2945,7 +2835,6 @@ function boot3D() {
   {
   if (!isMobileWidth()) mountField(document.getElementById("particleField"));
 
-  const solarEl = document.getElementById("solarObject");
   const systemUi = {
     stage: document.getElementById("systemStage"),
     host: document.getElementById("systemObject"),
@@ -2992,7 +2881,6 @@ function boot3D() {
       setTimeout(run, 1000);
     }
   };
-  lazyMount(solarEl, mountSolar);
   lazyMount(document.getElementById("winterObject"), mountWinter);
 
   const stackSection = document.querySelector(".stack");

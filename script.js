@@ -492,7 +492,7 @@
 
 /* Defer the 3D layer so Three.js does not block initial load. */
 setTimeout(() => {
-  import('./scene.js?v=20261226hh').catch(() => {});
+  import('./scene.js?v=20261226ii').catch(() => {});
 }, 3500);
 
 window.snowLevel = 0;
@@ -510,9 +510,15 @@ window.snowLevel = 0;
   const ctx = canvas.getContext("2d");
 
   let w = 0, h = 0;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const resize = () => {
-    w = canvas.width = window.innerWidth;
-    h = canvas.height = window.innerHeight;
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = w + "px";
+    canvas.style.height = h + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
   resize();
   window.addEventListener("resize", resize);
