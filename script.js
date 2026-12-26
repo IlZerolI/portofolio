@@ -116,14 +116,23 @@
     });
   });
 
-  /* Section-level stagger: heading, lead, body. */
-  document.querySelectorAll("main > section").forEach((section) => {
+  /* Section-level stagger: heading, lead, body (skip hero; it shows at once). */
+  document.querySelectorAll("main > section:not(#top)").forEach((section) => {
     const reveals = Array.prototype.slice.call(section.querySelectorAll(".reveal"));
     reveals.forEach((el, index) => {
       if (!el.style.transitionDelay) {
         el.style.transitionDelay = (index * 120) + "ms";
       }
     });
+  });
+
+  /* Hero always visible: no delay, no IO dependency. */
+  const heroReveals = document.querySelectorAll("#top .reveal");
+  heroReveals.forEach((el) => {
+    el.classList.add("is-in");
+    el.style.transitionDelay = "0ms";
+    el.style.opacity = "1";
+    el.style.transform = "none";
   });
 
   /* -------------------------------------------------------
@@ -510,7 +519,7 @@
 
 /* Defer the 3D layer so Three.js does not block initial load. */
 setTimeout(() => {
-  import('./scene.js?v=20261226pp').catch(() => {});
+  import('./scene.js?v=20261226rr').catch(() => {});
 }, 3500);
 
 window.snowLevel = 0;
