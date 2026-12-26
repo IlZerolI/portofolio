@@ -3680,3 +3680,72 @@ main > section {
   font-size: 0.7em;
   vertical-align: middle;
 }
+
+
+/* ============================ MOBILE / REDUCED-MOTION FALLBACKS ============================ */
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+  .particle-field { display: none; }
+  .hero-canvas,
+  .system-stage .system-canvas,
+  .stack-canvas,
+  .neural-canvas,
+  .band-object,
+  .contact-object,
+  .solar-canvas { display: none; }
+
+  .hero-stage {
+    background:
+      radial-gradient(2px 2px at 18% 24%, rgba(255,255,255,0.7), transparent 3px),
+      radial-gradient(2px 2px at 72% 20%, rgba(91,140,255,0.8), transparent 3px),
+      radial-gradient(2px 2px at 42% 68%, rgba(199,139,255,0.7), transparent 3px),
+      radial-gradient(2px 2px at 82% 72%, rgba(255,255,255,0.5), transparent 3px),
+      radial-gradient(12% 12% at 50% 50%, rgba(255,200,120,0.18), transparent 60%),
+      radial-gradient(120% 80% at 50% 40%, rgba(123,107,255,0.12), transparent 60%),
+      var(--coal);
+  }
+  .solar-stage {
+    background:
+      radial-gradient(3% 3% at 50% 50%, #ffd8b0, transparent 70%),
+      radial-gradient(14% 14% at 50% 50%, rgba(255,200,120,0.15), transparent 70%),
+      radial-gradient(2px 2px at 85% 52%, #5b8cff, transparent 3px),
+      radial-gradient(2px 2px at 72% 46%, #38d6c4, transparent 3px),
+      radial-gradient(2px 2px at 60% 58%, #ff6b8a, transparent 3px),
+      radial-gradient(120% 80% at 50% 40%, rgba(123,107,255,0.12), transparent 60%),
+      var(--coal);
+  }
+  .neural-stage {
+    background:
+      radial-gradient(2px 2px at 15% 20%, #7b6bff, transparent 3px),
+      radial-gradient(2px 2px at 15% 35%, #7b6bff, transparent 3px),
+      radial-gradient(2px 2px at 15% 50%, #7b6bff, transparent 3px),
+      radial-gradient(2px 2px at 15% 65%, #7b6bff, transparent 3px),
+      radial-gradient(2px 2px at 15% 80%, #7b6bff, transparent 3px),
+      radial-gradient(2px 2px at 35% 25%, #7b6bff, transparent 3px),
+      radial-gradient(2px 2px at 35% 40%, #7b6bff, transparent 3px),
+      radial-gradient(2px 2px at 35% 55%, #7b6bff, transparent 3px),
+      radial-gradient(2px 2px at 35% 70%, #7b6bff, transparent 3px),
+      radial-gradient(2px 2px at 55% 30%, #7b6bff, transparent 3px),
+      radial-gradient(2px 2px at 55% 45%, #7b6bff, transparent 3px),
+      radial-gradient(2px 2px at 55% 60%, #7b6bff, transparent 3px),
+      radial-gradient(2px 2px at 75% 35%, #7b6bff, transparent 3px),
+      radial-gradient(2px 2px at 75% 50%, #7b6bff, transparent 3px),
+      radial-gradient(2px 2px at 75% 65%, #7b6bff, transparent 3px),
+      radial-gradient(120% 80% at 50% 40%, rgba(123,107,255,0.12), transparent 60%),
+      var(--coal);
+  }
+  .stack-stage {
+    background:
+      radial-gradient(3px 3px at 20% 30%, #5b8cff, transparent 4px),
+      radial-gradient(3px 3px at 35% 20%, #5b8cff, transparent 4px),
+      radial-gradient(3px 3px at 50% 35%, #5b8cff, transparent 4px),
+      radial-gradient(3px 3px at 65% 25%, #5b8cff, transparent 4px),
+      radial-gradient(3px 3px at 80% 40%, #5b8cff, transparent 4px),
+      radial-gradient(3px 3px at 25% 60%, #5b8cff, transparent 4px),
+      radial-gradient(3px 3px at 45% 70%, #5b8cff, transparent 4px),
+      radial-gradient(3px 3px at 60% 55%, #5b8cff, transparent 4px),
+      radial-gradient(3px 3px at 75% 75%, #5b8cff, transparent 4px),
+      radial-gradient(3px 3px at 40% 45%, #5b8cff, transparent 4px),
+      radial-gradient(120% 80% at 50% 40%, rgba(91,140,255,0.10), transparent 60%),
+      var(--coal);
+  }
+}
