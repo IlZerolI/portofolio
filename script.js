@@ -58,6 +58,12 @@
      Reveals
   ------------------------------------------------------- */
   const revealItems = document.querySelectorAll(".reveal");
+  const showAll = () => revealItems.forEach((el) => el.classList.add("is-in"));
+  /* Above-the-fold content shows immediately, so the hero is never blank. */
+  revealItems.forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) el.classList.add("is-in");
+  });
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -70,10 +76,12 @@
       },
       { rootMargin: "0px 0px -8% 0px", threshold: 0.04 }
     );
-    revealItems.forEach((el) => observer.observe(el));
+    revealItems.forEach((el) => { if (!el.classList.contains("is-in")) observer.observe(el); });
   } else {
-    revealItems.forEach((el) => el.classList.add("is-in"));
+    showAll();
   }
+  /* Fallback: never leave content hidden if IO never fires. */
+  window.setTimeout(showAll, 1600);
 
   const staggerGroups = [
     ".work-grid",

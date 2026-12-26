@@ -11,8 +11,9 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
 const lowPower =
   (navigator.hardwareConcurrency || 8) <= 4 ||
   (navigator.deviceMemory || 8) <= 4;
-const isMobile = window.innerWidth < 768;
-const no3D = reduceMotion || isMobile;
+/* 3D is skipped only on narrow viewports for performance. Reduced motion still
+   gets a composed static scene (canvases stay visible, one frame rendered). */
+const isMobileWidth = () => window.innerWidth < 768;
 const detail = (count) => (lowPower ? Math.round(count * 0.45) : count);
 
 /* Shared pointer, normalised to -1..1 */
@@ -511,7 +512,7 @@ function mount(container, variant) {
     renderer.render(scene, camera);
   }
 
-  start();
+  if (!reduceMotion) start();
 }
 
 /* ---------------------------------------------------------
@@ -1327,7 +1328,7 @@ function mountSculpture(container) {
     renderer.render(scene, camera);
   }
 
-  start();
+  if (!reduceMotion) start();
   return true;
 }
 
@@ -1675,7 +1676,7 @@ function mountNeural(container) {
     renderer.render(scene, camera);
   }
 
-  start();
+  if (!reduceMotion) start();
 
   return { run };
 }
@@ -1930,7 +1931,7 @@ function mountField(container) {
     renderer.render(scene, camera);
   }
 
-  start();
+  if (!reduceMotion) start();
 }
 
 /* ---------------------------------------------------------
@@ -2592,7 +2593,7 @@ function setupSystem(ui) {
     renderer.render(scene, camera);
   }
 
-  start();
+  if (!reduceMotion) start();
 }
 
 /* ---------------------------------------------------------
@@ -2723,7 +2724,18 @@ function mountSolar(container) {
 /* ---------------------------------------------------------
    Boot
 --------------------------------------------------------- */
-if (!no3D) {
+let booted = false;
+function update3DClass() {
+  if (window.innerWidth < 768) document.documentElement.classList.add("no-3d");
+  else document.documentElement.classList.remove("no-3d");
+}
+update3DClass();
+
+function boot3D() {
+  if (booted) return;
+  if (window.innerWidth < 768) return;
+  booted = true;
+  {
   mountField(document.getElementById("particleField"));
 
   mountSolar(document.getElementById("solarObject"));
@@ -2773,6 +2785,11 @@ if (!no3D) {
     document.getElementById("neuralBars"),
     neural ? neural.run : null
   );
-} else {
-  document.documentElement.classList.add("no-3d");
 }
+}
+
+boot3D();
+window.addEventListener("resize", () => {
+  update3DClass();
+  if (window.innerWidth >= 768) boot3D();
+});
