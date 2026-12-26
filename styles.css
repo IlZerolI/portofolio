@@ -1655,7 +1655,7 @@ main > section {
   width: 5px;
   height: 1px;
   background: var(--violet);
-  opacity: 0.7;
+  opacity: calc(0.7 + var(--snow-level, 0) * 0.25);
 }
 
 /* ---------------------------------------------------------
@@ -3810,21 +3810,20 @@ main > section {
 .work article::before {
   content: "";
   position: absolute;
-  top: -5px;
-  left: -3px;
-  right: -3px;
-  height: 11px;
+  top: -4px;
+  left: -2px;
+  right: -2px;
+  height: calc(9px + var(--snow-level, 0) * 8px);
   pointer-events: none;
   z-index: 3;
   background:
-    radial-gradient(ellipse 28% 100% at 8% 100%, rgba(255,255,255,0.95), transparent 70%),
-    radial-gradient(ellipse 22% 100% at 24% 100%, rgba(210,230,255,0.9), transparent 70%),
-    radial-gradient(ellipse 30% 100% at 42% 100%, rgba(255,255,255,0.95), transparent 70%),
-    radial-gradient(ellipse 20% 100% at 60% 100%, rgba(200,225,255,0.85), transparent 70%),
-    radial-gradient(ellipse 26% 100% at 78% 100%, rgba(255,255,255,0.95), transparent 70%),
-    radial-gradient(ellipse 18% 100% at 92% 100%, rgba(215,235,255,0.9), transparent 70%);
-  border-radius: 6px 6px 0 0;
-  opacity: 0.85;
+    radial-gradient(ellipse 16% 100% at 12% 100%, rgba(255,255,255,0.85), transparent 65%),
+    radial-gradient(ellipse 12% 100% at 30% 100%, rgba(220,235,255,0.8), transparent 65%),
+    radial-gradient(ellipse 18% 100% at 50% 100%, rgba(255,255,255,0.85), transparent 65%),
+    radial-gradient(ellipse 14% 100% at 70% 100%, rgba(210,230,255,0.75), transparent 65%),
+    radial-gradient(ellipse 16% 100% at 88% 100%, rgba(255,255,255,0.8), transparent 65%);
+  border-radius: 5px 5px 0 0;
+  opacity: 0.7;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3929,10 +3928,13 @@ main > section {
   z-index: 7;
 }
 
-.snowman-reset {
+.snowman-reset,
+.snowman-clear {
   position: absolute;
-  bottom: 16px;
-  left: 16px;
+  top: 16px;
+  right: 16px;
+  bottom: auto;
+  left: auto;
   pointer-events: auto;
   z-index: 8;
   padding: 6px 12px;

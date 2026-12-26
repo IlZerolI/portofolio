@@ -492,8 +492,10 @@
 
 /* Defer the 3D layer so Three.js does not block initial load. */
 setTimeout(() => {
-  import('./scene.js?v=20261226gg').catch(() => {});
+  import('./scene.js?v=20261226hh').catch(() => {});
 }, 3500);
+
+window.snowLevel = 0;
 
 /* Falling snow overlay */
 (function () {
@@ -516,7 +518,8 @@ setTimeout(() => {
   window.addEventListener("resize", resize);
 
   const flakes = [];
-  for (let i = 0; i < count; i++) {
+  const baseCount = count;
+  for (let i = 0; i < baseCount; i++) {
     flakes.push({
       x: Math.random() * (w || window.innerWidth),
       y: Math.random() * (h || window.innerHeight),
@@ -526,6 +529,21 @@ setTimeout(() => {
       a: 0.3 + Math.random() * 0.5
     });
   }
+  // grow flakes with snowLevel
+  window.addEventListener('snowlevel', (e) => {
+    const lvl = e.detail || 0;
+    const target = baseCount + Math.round(lvl * baseCount);
+    while (flakes.length < target) {
+      flakes.push({
+        x: Math.random() * (w || window.innerWidth),
+        y: Math.random() * (h || window.innerHeight),
+        r: 1 + Math.random() * (2.5 + lvl),
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: 0.3 + Math.random() * 0.8,
+        a: 0.3 + Math.random() * 0.5
+      });
+    }
+  });
 
   // still sprinkle for reduced motion
   if (reduce) {
@@ -560,7 +578,7 @@ setTimeout(() => {
       ctx.globalAlpha = f.a;
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.arc(f.x, f.y, f.r * (1 + window.snowLevel * 0.4), 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
@@ -578,33 +596,39 @@ setTimeout(() => {
   stage.setAttribute("aria-hidden", "true");
   document.body.appendChild(stage);
 
-  const resetBtn = document.createElement("button");
-  resetBtn.className = "snowman-reset";
-  resetBtn.type = "button";
-  resetBtn.textContent = "Reset snowman";
-  stage.appendChild(resetBtn);
+  const clearBtn = document.createElement("button");
+  clearBtn.className = "snowman-clear";
+  clearBtn.type = "button";
+  clearBtn.textContent = "Clear";
+  stage.appendChild(clearBtn);
 
-  const ball = document.createElement("div");
-  ball.className = "snowball";
-  stage.appendChild(ball);
+  const parts = [];
 
-  const parts = []; // {el, x, y, size}
-
-  let size = 26;
-  let x = window.innerWidth - 60;
-  let y = window.innerHeight - 60;
+  let ball = null; // current held ball
   let dragging = false;
   let moved = 0;
-  let startX = 0, startY = 0;
   let lastX = 0, lastY = 0;
+  let size = 26;
+  let x = 0, y = 0;
+
+  function makeBall(px, py, psize) {
+    const el = document.createElement("div");
+    el.className = "snowball";
+    el.style.width = psize + "px";
+    el.style.height = psize + "px";
+    el.style.left = (px - psize / 2) + "px";
+    el.style.top = (py - psize / 2) + "px";
+    stage.appendChild(el);
+    return el;
+  }
 
   function renderBall() {
+    if (!ball) return;
     ball.style.width = size + "px";
     ball.style.height = size + "px";
     ball.style.left = (x - size / 2) + "px";
     ball.style.top = (y - size / 2) + "px";
   }
-  renderBall();
 
   function makePart(px, py, psize) {
     const el = document.createElement("div");
@@ -621,19 +645,18 @@ setTimeout(() => {
   function clearParts() {
     parts.forEach((p) => p.el.remove());
     parts.length = 0;
-    // remove face
     const face = stage.querySelector(".snowman-face");
     if (face) face.remove();
     const arms = stage.querySelectorAll(".snowman-arm");
     arms.forEach((a) => a.remove());
+    const btns = stage.querySelectorAll(".snowman-button");
+    btns.forEach((b) => b.remove());
   }
 
   function finishSnowman() {
     if (parts.length < 3) return;
-    // sort parts by size desc (base = largest)
     const sorted = [...parts].sort((a, b) => b.size - a.size);
     const base = sorted[0], mid = sorted[1], head = sorted[2];
-    // position them stacked vertically centered on base
     const cx = base.x;
     let curY = base.y;
     base.el.style.left = (cx - base.size / 2) + "px";
@@ -645,7 +668,6 @@ setTimeout(() => {
     head.el.style.left = (cx - head.size / 2) + "px";
     head.el.style.top = (curY - head.size / 2) + "px";
 
-    // face on head
     const face = document.createElement("div");
     face.className = "snowman-face";
     face.style.left = (cx - head.size / 2) + "px";
@@ -660,7 +682,6 @@ setTimeout(() => {
     `;
     stage.appendChild(face);
 
-    // buttons on middle
     for (let i = 0; i < 2; i++) {
       const btn = document.createElement("span");
       btn.className = "snowman-button";
@@ -669,7 +690,6 @@ setTimeout(() => {
       stage.appendChild(btn);
     }
 
-    // stick arms
     const armL = document.createElement("div");
     armL.className = "snowman-arm";
     armL.style.left = (cx - mid.size / 2 - 24) + "px";
@@ -684,20 +704,46 @@ setTimeout(() => {
     stage.appendChild(armR);
   }
 
+  // grab from a snow cap: pointerdown on any element whose top area is a cap
+  function cappedAncestor(target) {
+    let el = target;
+    while (el && el !== document.body) {
+      // check if el has a snow cap (in our selector list)
+      if (el.classList && (el.classList.contains("hero-panel") || el.classList.contains("system-panel") ||
+          el.classList.contains("stack-panel") || el.classList.contains("solar-stage") ||
+          el.classList.contains("winter-stage") || el.classList.contains("neural-stage") ||
+          el.classList.contains("work") || el.matches("article") || el.classList.contains("info"))) {
+        return el;
+      }
+      el = el.parentElement;
+    }
+    return null;
+  }
+
   function onDown(e) {
-    if (e.target === resetBtn) return;
+    if (e.target === clearBtn) return;
     if (e.button && e.button !== 0) return;
+    const box = cappedAncestor(e.target);
+    if (!box) return;
+    // only grab from top ~14px (the cap)
+    const r = box.getBoundingClientRect();
+    if (e.clientY - r.top > 16) return;
+
+    // create ball at grab point
+    size = 26;
+    x = e.clientX;
+    y = e.clientY;
+    ball = makeBall(x, y, size);
     dragging = true;
     moved = 0;
-    startX = e.clientX;
-    startY = e.clientY;
     lastX = e.clientX;
     lastY = e.clientY;
-    ball.style.cursor = "grabbing";
     try { ball.setPointerCapture(e.pointerId); } catch (err) {}
+    e.preventDefault();
   }
+
   function onMove(e) {
-    if (!dragging) return;
+    if (!dragging || !ball) return;
     const dx = e.clientX - lastX;
     const dy = e.clientY - lastY;
     x += dx;
@@ -705,47 +751,85 @@ setTimeout(() => {
     lastX = e.clientX;
     lastY = e.clientY;
     moved += Math.hypot(dx, dy);
-    // grow as it rolls
     size = Math.min(70, size + Math.hypot(dx, dy) * 0.15);
     renderBall();
   }
+
   function onUp(e) {
     if (!dragging) return;
     dragging = false;
-    ball.style.cursor = "grab";
-    try { ball.releasePointerCapture(e.pointerId); } catch (err) {}
-    if (moved > 8 && size > 30) {
-      makePart(x, y, size);
-      // reset ball
-      size = 26;
-      x = window.innerWidth - 60;
-      y = window.innerHeight - 60;
-      renderBall();
+    if (ball) {
+      try { ball.releasePointerCapture(e.pointerId); } catch (err) {}
+    }
+    if (moved > 8 && size > 30 && ball) {
+      const px = x, py = y, ps = size;
+      ball.remove();
+      ball = null;
+      makePart(px, py, ps);
       if (parts.length >= 3) finishSnowman();
     } else {
-      // snap back
-      size = 26;
-      x = window.innerWidth - 60;
-      y = window.innerHeight - 60;
-      renderBall();
+      if (ball) { ball.remove(); ball = null; }
     }
+    size = 26;
   }
 
-  ball.addEventListener("pointerdown", onDown);
+  function onCancel(e) {
+    onUp(e);
+  }
+
+  document.addEventListener("pointerdown", onDown, { capture: true });
   window.addEventListener("pointermove", onMove);
   window.addEventListener("pointerup", onUp);
+  window.addEventListener("pointercancel", onCancel);
 
-  resetBtn.addEventListener("click", () => {
+  clearBtn.addEventListener("click", () => {
     clearParts();
+    if (ball) { ball.remove(); ball = null; }
     size = 26;
-    x = window.innerWidth - 60;
-    y = window.innerHeight - 60;
-    renderBall();
+  });
+})();
+
+/* Snow accumulation over time */
+(function () {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) return;
+
+  const KEY = "portfolioSnowLevel";
+  const MAX = 1.0;
+  const GROW_STEP = 0.04;
+  const GROW_INTERVAL = 20000; // 20s
+
+  // melt on a later visit
+  let stored = 0;
+  try { stored = parseFloat(localStorage.getItem(KEY) || "0"); } catch (e) { stored = 0; }
+  if (isNaN(stored)) stored = 0;
+  let level = Math.max(0, stored * 0.5);
+  window.snowLevel = level;
+  document.documentElement.style.setProperty("--snow-level", level.toFixed(3));
+
+  function apply(lvl) {
+    window.snowLevel = lvl;
+    document.documentElement.style.setProperty("--snow-level", lvl.toFixed(3));
+    window.dispatchEvent(new CustomEvent("snowlevel", { detail: lvl }));
+  }
+
+  // grow over time
+  const timer = setInterval(() => {
+    if (document.hidden) return;
+    level = Math.min(MAX, level + GROW_STEP);
+    apply(level);
+    try { localStorage.setItem(KEY, String(level)); } catch (e) {}
+  }, GROW_INTERVAL);
+
+  // save periodically
+  setInterval(() => {
+    try { localStorage.setItem(KEY, String(level)); } catch (e) {}
+  }, 10000);
+
+  window.addEventListener("beforeunload", () => {
+    try { localStorage.setItem(KEY, String(level)); } catch (e) {}
   });
 
-  window.addEventListener("resize", () => {
-    x = Math.min(x, window.innerWidth - 30);
-    y = Math.min(y, window.innerHeight - 30);
-    renderBall();
-  });
+  // initial apply (after melt)
+  apply(level);
 })();
