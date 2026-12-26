@@ -1301,7 +1301,7 @@ main > section {
 
 .work-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(20px, 3vw, 36px);
   margin-top: clamp(32px, 5vw, 62px);
 }
@@ -2647,7 +2647,7 @@ main > section {
   }
 
   .work-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .about-grid {
@@ -3427,3 +3427,7 @@ main > section {
 .no-3d .band-object,
 .no-3d .contact-object { display: none; }
 .no-3d .system-stage { background: radial-gradient(120% 80% at 50% 40%, rgba(123,107,255,0.12), transparent 60%); }
+
+@media (max-width: 640px) {
+  .work-grid { grid-template-columns: 1fr; }
+}
