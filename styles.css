@@ -1245,6 +1245,15 @@ main > section {
   will-change: transform;
 }
 
+.feature-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: saturate(0.95) contrast(1.05) brightness(0.95);
+  aspect-ratio: 16 / 10;
+}
+
 .feature-visual:hover {
   border-color: var(--line-glow);
   box-shadow: var(--glow-violet);
@@ -3431,7 +3440,7 @@ main > section {
 @media (max-width: 760px) {
   .work-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 400px) {
+@media (max-width: 380px) {
   .work-grid { grid-template-columns: 1fr; }
 }
 
