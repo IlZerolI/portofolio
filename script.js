@@ -65,29 +65,32 @@
   ------------------------------------------------------- */
   const revealItems = document.querySelectorAll(".reveal");
   const showAll = () => revealItems.forEach((el) => el.classList.add("is-in"));
-  /* Above-the-fold content shows immediately, so the hero is never blank. */
-  revealItems.forEach((el) => {
-    const r = el.getBoundingClientRect();
-    if (r.top < window.innerHeight && r.bottom > 0) el.classList.add("is-in");
-  });
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-in");
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.04 }
-    );
-    revealItems.forEach((el) => { if (!el.classList.contains("is-in")) observer.observe(el); });
-  } else {
-    showAll();
+  if (reduceMotion) { showAll(); }
+  else {
+    /* Above-the-fold content shows immediately, so the hero is never blank. */
+    revealItems.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) el.classList.add("is-in");
+    });
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-in");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { rootMargin: "0px 0px -8% 0px", threshold: 0.04 }
+      );
+      revealItems.forEach((el) => { if (!el.classList.contains("is-in")) observer.observe(el); });
+    } else {
+      showAll();
+    }
+    /* Fallback: never leave content hidden if IO never fires. */
+    window.setTimeout(showAll, 1600);
   }
-  /* Fallback: never leave content hidden if IO never fires. */
-  window.setTimeout(showAll, 1600);
 
   const staggerGroups = [
     ".work-grid",
@@ -110,6 +113,16 @@
         ? child
         : child.querySelector(".reveal");
       if (target) target.style.transitionDelay = index * 70 + "ms";
+    });
+  });
+
+  /* Section-level stagger: heading, lead, body. */
+  document.querySelectorAll("main > section").forEach((section) => {
+    const reveals = Array.prototype.slice.call(section.querySelectorAll(".reveal"));
+    reveals.forEach((el, index) => {
+      if (!el.style.transitionDelay) {
+        el.style.transitionDelay = (index * 120) + "ms";
+      }
     });
   });
 
@@ -158,6 +171,7 @@
   const sections = [
     { id: "work", el: document.getElementById("work") },
     { id: "about", el: document.getElementById("about") },
+    { id: "skills", el: document.getElementById("skills") },
     { id: "stack", el: document.getElementById("stack") },
     { id: "neural", el: document.getElementById("neural") },
     { id: "security", el: document.getElementById("security") },
@@ -496,7 +510,7 @@
 
 /* Defer the 3D layer so Three.js does not block initial load. */
 setTimeout(() => {
-  import('./scene.js?v=20261226oo').catch(() => {});
+  import('./scene.js?v=20261226pp').catch(() => {});
 }, 3500);
 
 window.snowLevel = 0;

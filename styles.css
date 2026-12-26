@@ -402,18 +402,20 @@ html.has-cursor a {
   transition: transform 0.45s var(--ease);
 }
 
-.site-nav a:hover,
+.site-nav a:hover {
+  color: var(--ink);
+}
+
+.site-nav a:hover::after {
+  transform: scaleX(1);
+}
+
 .site-nav a.is-active {
   color: var(--ink);
 }
 
-.site-nav a:hover::after,
-.site-nav a.is-active::after {
-  transform: scaleX(1);
-}
-
-.site-nav a.is-active::after {
-  background: var(--violet);
+.site-nav a.is-active .nav-index {
+  color: var(--violet);
 }
 
 .status {
@@ -2557,8 +2559,8 @@ main > section {
 --------------------------------------------------------- */
 .has-js .reveal {
   opacity: 0;
-  transform: translateY(26px);
-  transition: opacity 1s var(--ease), transform 1s var(--ease);
+  transform: translateY(20px);
+  transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out);
 }
 
 .has-js .reveal.is-in {
@@ -4044,4 +4046,9 @@ html::after {
   .card-link, .card-link:active { transform: none; transition: opacity 0.2s ease; }
   .card-link:hover .card-title, .card-link:hover .card-stack { transform: none; }
   .card-visual::before { display: none; }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .has-js .reveal { opacity: 1; transform: none; transition: none; }
 }
