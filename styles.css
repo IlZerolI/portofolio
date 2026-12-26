@@ -3556,7 +3556,7 @@ main > section {
 
 @media (prefers-reduced-motion: no-preference) {
   .hero-rotate-track {
-    animation: heroRotate 12s ease-in-out infinite;
+    animation: heroRotate 12s steps(4, end) infinite;
   }
 }
 
@@ -3799,15 +3799,15 @@ main > section {
 /* ============================ SNOW CAPS ============================ */
 .snow-cap,
 .hero-panel, .system-panel, .stack-panel,
-.solar-stage, .winter-stage, .neural-stage, .hero-stage,
-.work article, .btn, .btn-solid, .btn-ghost {
+.solar-stage, .winter-stage, .neural-stage,
+.work article {
   position: relative;
 }
 
 .snow-cap::before,
 .hero-panel::before, .system-panel::before, .stack-panel::before,
-.solar-stage::before, .winter-stage::before, .neural-stage::before, .hero-stage::before,
-.work article::before, .btn::before, .btn-solid::before, .btn-ghost::before {
+.solar-stage::before, .winter-stage::before, .neural-stage::before,
+.work article::before {
   content: "";
   position: absolute;
   top: -5px;
@@ -3830,8 +3830,8 @@ main > section {
 @media (prefers-reduced-motion: reduce) {
   .snow-cap::before,
   .hero-panel::before, .system-panel::before, .stack-panel::before,
-  .solar-stage::before, .winter-stage::before, .neural-stage::before, .hero-stage::before,
-  .work article::before, .btn::before, .btn-solid::before, .btn-ghost::before {
+  .solar-stage::before, .winter-stage::before, .neural-stage::before,
+  .work article::before {
     opacity: 0.5;
   }
 }

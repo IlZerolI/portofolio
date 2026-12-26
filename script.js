@@ -492,7 +492,7 @@
 
 /* Defer the 3D layer so Three.js does not block initial load. */
 setTimeout(() => {
-  import('./scene.js?v=20261226ff').catch(() => {});
+  import('./scene.js?v=20261226gg').catch(() => {});
 }, 3500);
 
 /* Falling snow overlay */
