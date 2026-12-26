@@ -3417,3 +3417,13 @@ main > section {
 /* ============================ CARD DEMO LINK ============================ */
 .card-demo-link { display: inline-block; margin: 0.6rem 1.2rem 1rem; font-size: 0.85rem; color: var(--accent); text-decoration: none; }
 .card-demo-link:hover { text-decoration: underline; }
+
+/* ============================ NO-3D FALLBACK ============================ */
+.no-3d .particle-field { display: none; }
+.no-3d .hero-canvas,
+.no-3d .system-stage .system-canvas { display: none; }
+.no-3d .stack-canvas,
+.no-3d .neural-canvas,
+.no-3d .band-object,
+.no-3d .contact-object { display: none; }
+.no-3d .system-stage { background: radial-gradient(120% 80% at 50% 40%, rgba(123,107,255,0.12), transparent 60%); }

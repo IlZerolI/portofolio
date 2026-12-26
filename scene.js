@@ -11,6 +11,8 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
 const lowPower =
   (navigator.hardwareConcurrency || 8) <= 4 ||
   (navigator.deviceMemory || 8) <= 4;
+const isMobile = window.innerWidth < 768;
+const no3D = reduceMotion || isMobile;
 const detail = (count) => (lowPower ? Math.round(count * 0.45) : count);
 
 /* Shared pointer, normalised to -1..1 */
@@ -135,7 +137,7 @@ function makeRenderer(container, pixelCap) {
     return null;
   }
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pixelCap || 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Math.min(pixelCap || 1.5, 1.5)));
   renderer.setClearAlpha(0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.3;
@@ -2007,8 +2009,8 @@ const SYSTEM = [
     phase: 4.4,
     moons: 1,
     kicker: "Destination 07 · About",
-    desc: "Sarajevo-based student developer across product and security — the interface, the type and the Flask or Next.js underneath.",
-    items: ["Based in Sarajevo, BA", "Secondary school student", "Python · TypeScript · Rust", "AI · Security · Full-stack"],
+    desc: "Student developer across product and security — the interface, the type and the Flask or Next.js underneath.",
+    items: ["Full-stack developer", "Student", "Python · TypeScript · Rust", "AI · Security · Full-stack"],
     link: "#about",
     cta: "About me"
   },
@@ -2596,50 +2598,54 @@ function setupSystem(ui) {
 /* ---------------------------------------------------------
    Boot
 --------------------------------------------------------- */
-mountField(document.getElementById("particleField"));
+if (!no3D) {
+  mountField(document.getElementById("particleField"));
 
-const bandObject = document.getElementById("bandObject");
-if (!mountSculpture(bandObject)) mount(bandObject, "band");
+  const bandObject = document.getElementById("bandObject");
+  if (!mountSculpture(bandObject)) mount(bandObject, "band");
 
-mount(document.getElementById("contactObject"), "contact");
+  mount(document.getElementById("contactObject"), "contact");
 
-setupSystem({
-  stage: document.getElementById("systemStage"),
-  host: document.getElementById("systemObject"),
-  hint: document.getElementById("systemHint"),
-  reset: document.getElementById("systemReset"),
-  panel: document.getElementById("systemPanel"),
-  kicker: document.getElementById("systemKicker"),
-  name: document.getElementById("systemName"),
-  desc: document.getElementById("systemDesc"),
-  items: document.getElementById("systemItems"),
-  link: document.getElementById("systemLink"),
-  nav: document.getElementById("systemNav")
-});
+  setupSystem({
+    stage: document.getElementById("systemStage"),
+    host: document.getElementById("systemObject"),
+    hint: document.getElementById("systemHint"),
+    reset: document.getElementById("systemReset"),
+    panel: document.getElementById("systemPanel"),
+    kicker: document.getElementById("systemKicker"),
+    name: document.getElementById("systemName"),
+    desc: document.getElementById("systemDesc"),
+    items: document.getElementById("systemItems"),
+    link: document.getElementById("systemLink"),
+    nav: document.getElementById("systemNav")
+  });
 
-const stackSection = document.querySelector(".stack");
-const stackUi = {
-  panel: document.getElementById("stackPanel"),
-  cat: document.getElementById("stackCat"),
-  name: document.getElementById("stackName"),
-  desc: document.getElementById("stackDesc"),
-  tags: document.getElementById("stackTags"),
-  hint: document.getElementById("stackHint")
-};
+  const stackSection = document.querySelector(".stack");
+  const stackUi = {
+    panel: document.getElementById("stackPanel"),
+    cat: document.getElementById("stackCat"),
+    name: document.getElementById("stackName"),
+    desc: document.getElementById("stackDesc"),
+    tags: document.getElementById("stackTags"),
+    hint: document.getElementById("stackHint")
+  };
 
-if (stackUi.panel) {
-  const live = mountStack(document.getElementById("stackObject"), stackUi);
-  if (live) {
-    stackSection.classList.add("is-live");
-    stackUi.panel.classList.add("is-live");
+  if (stackUi.panel) {
+    const live = mountStack(document.getElementById("stackObject"), stackUi);
+    if (live) {
+      stackSection.classList.add("is-live");
+      stackUi.panel.classList.add("is-live");
+    }
   }
+
+  const neural = mountNeural(document.getElementById("neuralObject"));
+
+  setupNeuralPanel(
+    document.getElementById("neuralRun"),
+    document.getElementById("neuralToken"),
+    document.getElementById("neuralBars"),
+    neural ? neural.run : null
+  );
+} else {
+  document.documentElement.classList.add("no-3d");
 }
-
-const neural = mountNeural(document.getElementById("neuralObject"));
-
-setupNeuralPanel(
-  document.getElementById("neuralRun"),
-  document.getElementById("neuralToken"),
-  document.getElementById("neuralBars"),
-  neural ? neural.run : null
-);

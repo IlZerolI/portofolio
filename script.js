@@ -28,7 +28,7 @@
     const timeFormat = new Intl.DateTimeFormat("en-GB", {
       hour: "2-digit",
       minute: "2-digit",
-      timeZone: "Europe/Sarajevo"
+      timeZone: "UTC"
     });
     const tick = () => {
       clockEl.textContent = timeFormat.format(new Date());
@@ -350,13 +350,15 @@
     },
     about: () => {
       termOut("Anur Krvavac — Software Engineer & Security");
-      termOut("Based in Sarajevo, BA, secondary school student");
+      termOut("Full-stack developer and student");
       termOut("Focus: products, TypeScript / Python, offensive security");
     },
     work: () => {
       termOut("Current projects:");
+      termOut("  Zero Ascent — Godot 4 C# game");
+      termOut("  AETHER — atmospheric simulation");
+      termOut("  ZERO DESK — developer command center");
       termOut("  Map Engine — interactive mapping with Cesium");
-      termOut("  Star.study — Next.js · TypeScript");
       termOut("  Nasilje nije šala — anti-bullying platform");
       termOut("  Lumify — self-hosted media player");
       termOut("  CRM — Flask · Python CRM");
