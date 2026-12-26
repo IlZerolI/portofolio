@@ -492,7 +492,7 @@
 
 /* Defer the 3D layer so Three.js does not block initial load. */
 setTimeout(() => {
-  import('./scene.js?v=20261226mm').catch(() => {});
+  import('./scene.js?v=20261226nn').catch(() => {});
 }, 3500);
 
 window.snowLevel = 0;
@@ -624,12 +624,6 @@ window.snowLevel = 0;
   stage.setAttribute("aria-hidden", "true");
   document.body.appendChild(stage);
 
-  const clearBtn = document.createElement("button");
-  clearBtn.className = "snowman-clear";
-  clearBtn.type = "button";
-  clearBtn.textContent = "Clear";
-  stage.appendChild(clearBtn);
-
   const parts = [];
 
   let ball = null; // current held ball
@@ -749,7 +743,6 @@ window.snowLevel = 0;
   }
 
   function onDown(e) {
-    if (e.target === clearBtn) return;
     if (e.button && e.button !== 0) return;
     const box = cappedAncestor(e.target);
     if (!box) return;
@@ -810,11 +803,7 @@ window.snowLevel = 0;
   window.addEventListener("pointerup", onUp);
   window.addEventListener("pointercancel", onCancel);
 
-  clearBtn.addEventListener("click", () => {
-    clearParts();
-    if (ball) { ball.remove(); ball = null; }
-    size = 26;
-  });
+
 })();
 
 /* Snow accumulation over time */
