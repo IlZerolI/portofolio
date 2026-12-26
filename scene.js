@@ -7,6 +7,24 @@ const PALE = 0xdfe3f2;
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/* Soft round sprite texture for THREE.Points (avoids square pixels) */
+function makeSoftSprite() {
+  const c = document.createElement("canvas");
+  c.width = 64;
+  c.height = 64;
+  const ctx = c.getContext("2d");
+  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, "rgba(255,255,255,1)");
+  g.addColorStop(0.4, "rgba(255,255,255,0.6)");
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(c);
+  tex.needsUpdate = true;
+  return tex;
+}
+const SOFT_SPRITE = makeSoftSprite();
+
 /* Lighter scenes on obviously modest hardware */
 const lowPower =
   (navigator.hardwareConcurrency || 8) <= 4 ||
@@ -338,10 +356,13 @@ function mount(container, variant) {
     const stars = new THREE.Points(
       particleShell(detail(260), 6, 10),
       new THREE.PointsMaterial({
+        map: getGlowTexture(),
         color: PALE,
-        size: 0.05,
+        size: 0.035,
         transparent: true,
         opacity: 0.5,
+        alphaTest: 0.01,
+        sizeAttenuation: true,
         depthWrite: false
       })
     );
@@ -370,10 +391,13 @@ function mount(container, variant) {
     shell = new THREE.Points(
       particleShell(detail(760), 2.3, 3.9),
       new THREE.PointsMaterial({
+        map: getGlowTexture(),
         color: PALE,
-        size: 0.022,
+        size: 0.016,
         transparent: true,
         opacity: 0.42,
+        alphaTest: 0.01,
+        sizeAttenuation: true,
         depthWrite: false
       })
     );
@@ -745,10 +769,13 @@ function mountStack(container, ui) {
   const dust = new THREE.Points(
     particleShell(detail(320), 7.5, 12),
     new THREE.PointsMaterial({
+      map: getGlowTexture(),
       color: PALE,
-      size: 0.028,
+      size: 0.02,
       transparent: true,
       opacity: 0.34,
+      alphaTest: 0.01,
+      sizeAttenuation: true,
       depthWrite: false
     })
   );
@@ -1502,10 +1529,12 @@ function mountNeural(container) {
   const pulseField = new THREE.Points(
     pulseGeometry,
     new THREE.PointsMaterial({
-      size: 0.07,
+      map: getGlowTexture(),
+      size: 0.05,
       vertexColors: true,
       transparent: true,
       blending: THREE.AdditiveBlending,
+      alphaTest: 0.01,
       depthWrite: false,
       sizeAttenuation: true
     })
@@ -1808,6 +1837,7 @@ function mountField(container) {
         sizeAttenuation: true,
         vertexColors: true,
         transparent: true,
+        alphaTest: 0.01,
         opacity,
         blending: THREE.AdditiveBlending,
         depthWrite: false
@@ -2346,10 +2376,13 @@ function setupSystem(ui) {
   const stars = new THREE.Points(
     particleShell(lowPower ? 120 : 300, 16, 36),
     new THREE.PointsMaterial({
+      map: getGlowTexture(),
       color: PALE,
-      size: 0.08,
+      size: 0.055,
       transparent: true,
       opacity: 0.5,
+      alphaTest: 0.01,
+      sizeAttenuation: true,
       depthWrite: false
     })
   );
@@ -2690,7 +2723,7 @@ function mountWinter(container) {
     dustPos[i*3+2] = (Math.random() - 0.5) * 16;
   }
   dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
-  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xc8d4ff, size: 0.06, transparent: true, opacity: 0.6 }));
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: getGlowTexture(), color: 0xc8d4ff, size: 0.04, transparent: true, opacity: 0.6, alphaTest: 0.01, sizeAttenuation: true, depthWrite: false }));
   scene.add(dust);
 
   scene.add(new THREE.AmbientLight(0x8aa0d8, 0.6));
@@ -2745,7 +2778,7 @@ function mountWinter(container) {
     snowPos[i*3+2] = (Math.random() - 0.5) * 5;
   }
   snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPos, 3));
-  const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.05, transparent: true, opacity: 0.8 }));
+  const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ map: getGlowTexture(), color: 0xffffff, size: 0.035, transparent: true, opacity: 0.8, alphaTest: 0.01, sizeAttenuation: true, depthWrite: false }));
   group.add(snow);
 
   let dragging = false, lastX = 0, lastY = 0;
