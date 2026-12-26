@@ -14,7 +14,7 @@ const lowPower =
 /* 3D is skipped only on narrow viewports for performance. Reduced motion still
    gets a composed static scene (canvases stay visible, one frame rendered). */
 const isMobileWidth = () => window.innerWidth < 768;
-const detail = (count) => (lowPower ? Math.round(count * 0.45) : count);
+const detail = (count) => Math.round(count * (isMobileWidth() ? 0.33 : (lowPower ? 0.45 : 1)));
 
 /* Shared pointer, normalised to -1..1 */
 const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
@@ -61,6 +61,7 @@ function getGlowTexture() {
 
 /* Cool studio gradient as an environment map so chrome has something to reflect */
 function buildEnvironment(renderer) {
+  if (isMobileWidth()) return null;
   const canvas = document.createElement("canvas");
   canvas.width = 128;
   canvas.height = 64;
@@ -241,7 +242,7 @@ function attachDrag(container, group, drag) {
 function mount(container, variant) {
   if (!container) return;
 
-  const renderer = makeRenderer(container, lowPower ? 1.5 : 2);
+  const renderer = makeRenderer(container, (isMobileWidth() || lowPower) ? 1 : 1.5);
   if (!renderer) {
     container.remove();
     return;
@@ -641,7 +642,7 @@ function labelTexture(text) {
 function mountStack(container, ui) {
   if (!container || !ui || !ui.panel) return false;
 
-  const renderer = makeRenderer(container, lowPower ? 1.4 : 1.8);
+  const renderer = makeRenderer(container, (isMobileWidth() || lowPower) ? 1 : 1.5);
   if (!renderer) return false;
 
   const scene = new THREE.Scene();
@@ -673,7 +674,7 @@ function mountStack(container, ui) {
 
     const category = CATEGORIES[item.cat] || CATEGORIES.language;
     const node = new THREE.Mesh(
-      new THREE.SphereGeometry(0.13, 20, 20),
+      new THREE.SphereGeometry(0.13, isMobileWidth() ? 12 : 20, isMobileWidth() ? 10 : 20),
       new THREE.MeshBasicMaterial({ color: category.color })
     );
     node.position.copy(position);
@@ -1126,7 +1127,7 @@ void main() {
 function mountSculpture(container) {
   if (!container) return false;
 
-  const renderer = makeRenderer(container, lowPower ? 1 : 1.5);
+  const renderer = makeRenderer(container, (isMobileWidth() || lowPower) ? 1 : 1.5);
   if (!renderer) return false;
 
   const scene = new THREE.Scene();
@@ -1338,7 +1339,7 @@ function mountSculpture(container) {
 function mountNeural(container) {
   if (!container) return { run() {} };
 
-  const renderer = makeRenderer(container, lowPower ? 1 : 1.5);
+  const renderer = makeRenderer(container, (isMobileWidth() || lowPower) ? 1 : 1.5);
 
   if (!renderer) {
     container.classList.add("is-empty");
@@ -1756,7 +1757,7 @@ function setupNeuralPanel(runButton, tokenEl, barsEl, onRun) {
 function mountField(container) {
   if (!container) return;
 
-  const renderer = makeRenderer(container, lowPower ? 1 : 1.5);
+  const renderer = makeRenderer(container, (isMobileWidth() || lowPower) ? 1 : 1.5);
   if (!renderer) {
     container.remove();
     return;
@@ -1772,7 +1773,8 @@ function mountField(container) {
 
   const palette = [VIOLET, VIOLET, BLUE, PALE];
   const compact = window.innerWidth <= 760 || lowPower;
-  const budget = (count) => Math.round(count * (compact ? 0.55 : 1));
+  const mobileFactor = window.innerWidth <= 760 ? 0.33 : 0.55;
+  const budget = (count) => Math.round(count * (compact ? mobileFactor : 1));
 
   /* Two depth layers: fine dust far away, bigger motes up close */
   const cloud = (count, minZ, maxZ, spread, size, opacity) => {
@@ -1821,7 +1823,7 @@ function mountField(container) {
 
   /* A few soft bokeh lights so the depth actually reads */
   const bokeh = [];
-  const bokehCount = compact ? 4 : 11;
+  const bokehCount = compact ? 2 : 11;
 
   for (let i = 0; i < bokehCount; i += 1) {
     const sprite = glowSprite(
@@ -2147,7 +2149,7 @@ function setupSystem(ui) {
   const cameraY = mobile ? 7.5 : 5.0;
   const hitScale = mobile ? 2.0 : 1;
 
-  const renderer = makeRenderer(host, lowPower ? 1 : 1.6);
+  const renderer = makeRenderer(host, (isMobileWidth() || lowPower) ? 1 : 1.5);
 
   if (!renderer) {
     ui.stage.classList.add("is-empty");
@@ -2164,7 +2166,7 @@ function setupSystem(ui) {
   scene.add(system);
 
   const sun = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.6, 2),
+    new THREE.IcosahedronGeometry(0.6, isMobileWidth() ? 1 : 2),
     new THREE.MeshStandardMaterial({
       color: 0xffd8b0,
       emissive: 0xffb066,
@@ -2196,7 +2198,7 @@ function setupSystem(ui) {
     system.add(orbit);
 
     const mesh = new THREE.Mesh(
-      new THREE.SphereGeometry(data.radius, lowPower ? 16 : 28, lowPower ? 12 : 20),
+      new THREE.SphereGeometry(data.radius, (isMobileWidth() || lowPower) ? 12 : 28, (isMobileWidth() || lowPower) ? 8 : 20),
       new THREE.MeshStandardMaterial({
         color: data.color,
         emissive: data.color,
@@ -2214,7 +2216,7 @@ function setupSystem(ui) {
 
     if (data.ring) {
       const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(data.radius * 1.9, 0.012, 6, 110),
+        new THREE.TorusGeometry(data.radius * 1.9, 0.012, 6, isMobileWidth() ? 60 : 110),
         new THREE.MeshBasicMaterial({ color: data.color, transparent: true, opacity: 0.55 })
       );
       ring.rotation.x = Math.PI / 2.2;
@@ -2230,7 +2232,7 @@ function setupSystem(ui) {
 
       for (let m = 0; m < data.moons; m += 1) {
         const moon = new THREE.Mesh(
-          new THREE.SphereGeometry(data.radius * 0.22, 12, 10),
+          new THREE.SphereGeometry(data.radius * 0.22, isMobileWidth() ? 8 : 12, isMobileWidth() ? 6 : 10),
           new THREE.MeshStandardMaterial({ color: 0xb8bccc, roughness: 0.85, metalness: 0.2 })
         );
         moon.position.set(data.radius * 2.2 + m * 0.16, 0.04, 0);
@@ -2250,7 +2252,7 @@ function setupSystem(ui) {
     orbit.add(path);
 
     const hit = new THREE.Mesh(
-      new THREE.SphereGeometry(Math.max(0.6, data.radius * 2.4 * hitScale), 8, 8),
+      new THREE.SphereGeometry(Math.max(0.6, data.radius * 2.4 * hitScale), isMobileWidth() ? 6 : 8, isMobileWidth() ? 6 : 8),
       new THREE.MeshBasicMaterial({ visible: false })
     );
     hit.position.copy(mesh.position);
@@ -2602,7 +2604,7 @@ function setupSystem(ui) {
 function mountSolar(container) {
   if (!container) return;
 
-  const renderer = makeRenderer(container, 1.5);
+  const renderer = makeRenderer(container, isMobileWidth() ? 1 : 1.5);
   if (!renderer) return;
 
   const scene = new THREE.Scene();
@@ -2613,7 +2615,7 @@ function mountSolar(container) {
   scene.add(system);
 
   // starfield
-  const starCount = 600;
+  const starCount = isMobileWidth() ? 200 : 600;
   const starGeo = new THREE.BufferGeometry();
   const starPos = new Float32Array(starCount * 3);
   for (let i = 0; i < starCount; i++) {
@@ -2725,27 +2727,34 @@ function mountSolar(container) {
    Boot
 --------------------------------------------------------- */
 let booted = false;
+/* Only fall back to CSS art when WebGL is unavailable. */
+function webglAvailable() {
+  try {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") || c.getContext("webgl"));
+  } catch (e) {
+    return false;
+  }
+}
+
 function update3DClass() {
-  if (window.innerWidth < 768) document.documentElement.classList.add("no-3d");
-  else document.documentElement.classList.remove("no-3d");
+  if (!webglAvailable()) document.documentElement.classList.add("no-webgl");
+  else document.documentElement.classList.remove("no-webgl");
 }
 update3DClass();
 
 function boot3D() {
   if (booted) return;
-  if (window.innerWidth < 768) return;
+  if (!webglAvailable()) {
+    document.documentElement.classList.add("no-webgl");
+    return;
+  }
   booted = true;
   {
-  mountField(document.getElementById("particleField"));
+  if (!isMobileWidth()) mountField(document.getElementById("particleField"));
 
-  mountSolar(document.getElementById("solarObject"));
-
-  const bandObject = document.getElementById("bandObject");
-  if (!mountSculpture(bandObject)) mount(bandObject, "band");
-
-  mount(document.getElementById("contactObject"), "contact");
-
-  setupSystem({
+  const solarEl = document.getElementById("solarObject");
+  const systemUi = {
     stage: document.getElementById("systemStage"),
     host: document.getElementById("systemObject"),
     hint: document.getElementById("systemHint"),
@@ -2757,7 +2766,20 @@ function boot3D() {
     items: document.getElementById("systemItems"),
     link: document.getElementById("systemLink"),
     nav: document.getElementById("systemNav")
-  });
+  };
+
+  if (!isMobileWidth()) {
+    const bandObject = document.getElementById("bandObject");
+    if (!mountSculpture(bandObject)) mount(bandObject, "band");
+  }
+
+  mount(document.getElementById("contactObject"), "contact");
+
+  const mountHero3D = () => {
+    mountSolar(solarEl);
+    setupSystem(systemUi);
+  };
+  setTimeout(mountHero3D, 0);
 
   const stackSection = document.querySelector(".stack");
   const stackUi = {
@@ -2769,27 +2791,31 @@ function boot3D() {
     hint: document.getElementById("stackHint")
   };
 
-  if (stackUi.panel) {
-    const live = mountStack(document.getElementById("stackObject"), stackUi);
-    if (live) {
-      stackSection.classList.add("is-live");
-      stackUi.panel.classList.add("is-live");
+  const mountBelowFold = () => {
+    if (stackUi.panel) {
+      const live = mountStack(document.getElementById("stackObject"), stackUi);
+      if (live) {
+        stackSection.classList.add("is-live");
+        stackUi.panel.classList.add("is-live");
+      }
     }
+
+    const neural = mountNeural(document.getElementById("neuralObject"));
+
+    setupNeuralPanel(
+      document.getElementById("neuralRun"),
+      document.getElementById("neuralToken"),
+      document.getElementById("neuralBars"),
+      neural ? neural.run : null
+    );
+  };
+
+  setTimeout(mountBelowFold, 0);
   }
-
-  const neural = mountNeural(document.getElementById("neuralObject"));
-
-  setupNeuralPanel(
-    document.getElementById("neuralRun"),
-    document.getElementById("neuralToken"),
-    document.getElementById("neuralBars"),
-    neural ? neural.run : null
-  );
-}
 }
 
 boot3D();
 window.addEventListener("resize", () => {
   update3DClass();
-  if (window.innerWidth >= 768) boot3D();
+  boot3D();
 });

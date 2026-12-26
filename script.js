@@ -488,3 +488,9 @@
 
 
   })();
+
+
+/* Defer the 3D layer so Three.js does not block initial load. */
+setTimeout(() => {
+  import('./scene.js?v=20261226u').catch(() => {});
+}, 3500);

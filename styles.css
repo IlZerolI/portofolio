@@ -3682,18 +3682,17 @@ main > section {
 }
 
 
-/* ============================ MOBILE / REDUCED-MOTION FALLBACKS ============================ */
-@media (max-width: 767px), (prefers-reduced-motion: reduce) {
-  .particle-field { display: none; }
-  .hero-canvas,
-  .system-stage .system-canvas,
-  .stack-canvas,
-  .neural-canvas,
-  .band-object,
-  .contact-object,
-  .solar-canvas { display: none; }
+/* ============================ NO-WEBGL FALLBACKS ============================ */
+.no-webgl .particle-field { display: none; }
+.no-webgl .hero-canvas,
+.no-webgl .system-stage .system-canvas,
+.no-webgl .stack-canvas,
+.no-webgl .neural-canvas,
+.no-webgl .band-object,
+.no-webgl .contact-object,
+.no-webgl .solar-canvas { display: none; }
 
-  .hero-stage {
+.no-webgl .hero-stage {
     background:
       radial-gradient(1.5px 1.5px at 15% 22%, rgba(255,255,255,0.9), transparent 2px),
       radial-gradient(1.5px 1.5px at 65% 16%, rgba(255,255,255,0.8), transparent 2px),
@@ -3710,7 +3709,7 @@ main > section {
       radial-gradient(120% 80% at 50% 40%, rgba(123,107,255,0.15), transparent 60%),
       var(--coal);
   }
-  .solar-stage {
+.no-webgl .solar-stage {
     background:
       radial-gradient(3% 3% at 50% 50%, #ffd8b0, transparent 70%),
       radial-gradient(14% 14% at 50% 50%, rgba(255,200,120,0.15), transparent 70%),
@@ -3720,7 +3719,7 @@ main > section {
       radial-gradient(120% 80% at 50% 40%, rgba(123,107,255,0.12), transparent 60%),
       var(--coal);
   }
-  .neural-stage {
+.no-webgl .neural-stage {
     background:
       radial-gradient(2px 2px at 15% 20%, #7b6bff, transparent 3px),
       radial-gradient(2px 2px at 15% 35%, #7b6bff, transparent 3px),
@@ -3740,7 +3739,7 @@ main > section {
       radial-gradient(120% 80% at 50% 40%, rgba(123,107,255,0.12), transparent 60%),
       var(--coal);
   }
-  .stack-stage {
+.no-webgl .stack-stage {
     background:
       radial-gradient(3px 3px at 20% 30%, #5b8cff, transparent 4px),
       radial-gradient(3px 3px at 35% 20%, #5b8cff, transparent 4px),
@@ -3755,7 +3754,6 @@ main > section {
       radial-gradient(120% 80% at 50% 40%, rgba(91,140,255,0.10), transparent 60%),
       var(--coal);
   }
-}
 
 /* ============================ CURSOR: HIDE ON TOUCH / SMALL SCREENS ============================ */
 @media (max-width: 899px), (hover: none), (pointer: coarse) {
