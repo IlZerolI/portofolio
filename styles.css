@@ -655,6 +655,7 @@ main > section {
    Landing: the solar system is the front page
 --------------------------------------------------------- */
 .hero.hero--system {
+  isolation: isolate;
   display: block;
   min-height: calc(100svh - 72px);
   width: 100%;
@@ -688,7 +689,7 @@ main > section {
 .hero-canvas {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
 }
 
 .hero-canvas canvas {
