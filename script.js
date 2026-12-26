@@ -492,7 +492,7 @@
 
 /* Defer the 3D layer so Three.js does not block initial load. */
 setTimeout(() => {
-  import('./scene.js?v=20261226ii').catch(() => {});
+  import('./scene.js?v=20261226jj').catch(() => {});
 }, 3500);
 
 window.snowLevel = 0;
@@ -511,6 +511,7 @@ window.snowLevel = 0;
 
   let w = 0, h = 0;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let resizeTimer = null;
   const resize = () => {
     w = window.innerWidth;
     h = window.innerHeight;
@@ -519,9 +520,17 @@ window.snowLevel = 0;
     canvas.style.width = w + "px";
     canvas.style.height = h + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+  };
+  const debouncedResize = () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resize, 120);
   };
   resize();
-  window.addEventListener("resize", resize);
+  setTimeout(resize, 0);
+  setTimeout(resize, 100);
+  window.addEventListener("resize", debouncedResize);
 
   const flakes = [];
   const baseCount = count;
@@ -574,6 +583,7 @@ window.snowLevel = 0;
 
   function loop() {
     if (!running) return;
+    if (w !== window.innerWidth || h !== window.innerHeight) resize();
     ctx.clearRect(0, 0, w, h);
     for (const f of flakes) {
       f.x += f.vx;
@@ -581,10 +591,13 @@ window.snowLevel = 0;
       if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
       if (f.x > w + 5) f.x = -5;
       if (f.x < -5) f.x = w + 5;
-      ctx.globalAlpha = f.a;
-      ctx.fillStyle = "#ffffff";
+      const rr = f.r * (1 + window.snowLevel * 0.4);
+      const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, rr * 2);
+      grad.addColorStop(0, "rgba(255,255,255," + f.a + ")");
+      grad.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(f.x, f.y, f.r * (1 + window.snowLevel * 0.4), 0, Math.PI * 2);
+      ctx.arc(f.x, f.y, rr * 2, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
