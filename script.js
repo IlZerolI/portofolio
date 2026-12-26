@@ -5,6 +5,12 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
+  // Desktop (fine pointer) gets the hover wording; default HTML is tap-friendly.
+  if (finePointer && !(navigator.maxTouchPoints > 0)) {
+    const hint = document.getElementById("systemHint");
+    if (hint) hint.textContent = "Hover a planet · click to fly";
+  }
+
   // mouse-following CSS variables for hero background gradient
   const heroDoc = document.documentElement;
   let mouseX = 0.5, mouseY = 0.5;
