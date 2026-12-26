@@ -1240,7 +1240,7 @@ main > section {
   padding: 12px;
   border: 1px solid var(--line);
   background: linear-gradient(150deg, rgba(236, 238, 246, 0.07), rgba(236, 238, 246, 0.01));
-  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(var(--tz, 0px));
   transition: transform 0.5s var(--ease-out), border-color 0.4s ease;
   will-change: transform;
 }
@@ -1314,7 +1314,7 @@ main > section {
   display: grid;
   gap: 16px;
   text-decoration: none;
-  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(var(--tz, 0px));
   transition: transform 0.5s var(--ease-out);
   will-change: transform;
 }
@@ -3505,4 +3505,109 @@ main > section {
 
 @media (max-width: 560px) {
   .info-grid { grid-template-columns: 1fr; }
+}
+
+/* ============================ ROTATING HERO TEXT ============================ */
+.hero-rotate {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 18px;
+  font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+  color: var(--ink-dim);
+  overflow: hidden;
+}
+
+.hero-rotate-label {
+  color: var(--muted);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.62rem;
+}
+
+.hero-rotate-stack {
+  position: relative;
+  display: inline-block;
+  height: 1.3em;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.hero-rotate-track {
+  display: block;
+}
+
+.hero-rotate-track span {
+  display: block;
+  height: 1.3em;
+  line-height: 1.3em;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-rotate-track {
+    animation: heroRotate 12s ease-in-out infinite;
+  }
+}
+
+@keyframes heroRotate {
+  0%, 20% { transform: translateY(0); }
+  25%, 45% { transform: translateY(-1.3em); }
+  50%, 70% { transform: translateY(-2.6em); }
+  75%, 95% { transform: translateY(-3.9em); }
+  100% { transform: translateY(0); }
+}
+
+/* ============================ PROGRESS BAR ============================ */
+.progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--accent, #7aa2ff), #b388ff);
+  z-index: 60;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+/* ============================ CURSOR GLOW ============================ */
+.cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 320px;
+  height: 320px;
+  margin: -160px 0 0 -160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(122,162,255,0.12) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transform: translate3d(-9999px, -9999px, 0);
+  mix-blend-mode: screen;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-glow { display: none; }
+}
+
+/* ============================ HERO TITLE LETTER REVEAL ============================ */
+:not(.has-js) #hero-title .line .letter { opacity: 1; transform: none; }
+#hero-title .line .letter {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.4em);
+  transition: opacity 0.45s cubic-bezier(0.2,0,0,1), transform 0.45s cubic-bezier(0.2,0,0,1);
+}
+
+.has-js #hero-title.reveal.is-in .line .letter {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #hero-title .line .letter { opacity: 1; transform: none; transition: none; }
 }

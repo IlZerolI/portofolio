@@ -82,7 +82,9 @@
     ".service-grid",
     ".security-links",
     ".stack-fallback",
-    ".hero-actions"
+    ".hero-actions",
+    ".info-grid",
+    ".method-list"
   ];
 
   staggerGroups.forEach((selector) => {
@@ -96,6 +98,42 @@
       if (target) target.style.transitionDelay = index * 70 + "ms";
     });
   });
+
+  /* -------------------------------------------------------
+     Cursor glow (soft, on dark panels)
+  ------------------------------------------------------- */
+  const cursorGlow = document.getElementById("cursorGlow");
+  if (cursorGlow && finePointer && !reduceMotion) {
+    let gx = -9999, gy = -9999;
+    let shown = false;
+    const moveGlow = (e) => {
+      gx = e.clientX;
+      gy = e.clientY;
+      if (!shown) { cursorGlow.style.opacity = "1"; shown = true; }
+      cursorGlow.style.transform = "translate3d(" + gx + "px, " + gy + "px, 0)";
+    };
+    window.addEventListener("pointermove", moveGlow, { passive: true });
+    window.addEventListener("pointerleave", () => { cursorGlow.style.opacity = "0"; shown = false; });
+  }
+
+  /* -------------------------------------------------------
+     Hero title: letter reveal
+  ------------------------------------------------------- */
+  const heroTitle = document.getElementById("hero-title");
+  if (heroTitle && !reduceMotion) {
+    const lines = heroTitle.querySelectorAll(".line");
+    lines.forEach((line) => {
+      const text = line.textContent;
+      line.textContent = "";
+      [...text].forEach((ch, i) => {
+        const s = document.createElement("span");
+        s.className = "letter";
+        s.textContent = ch === " " ? "\u00A0" : ch;
+        s.style.transitionDelay = (i * 35) + "ms";
+        line.appendChild(s);
+      });
+    });
+  }
 
   /* -------------------------------------------------------
      Header: border, hide on scroll down, active section
@@ -321,11 +359,13 @@
         const y = (event.clientY - rect.top) / rect.height - 0.5;
         element.style.setProperty("--ry", (x * max).toFixed(2) + "deg");
         element.style.setProperty("--rx", (-y * max).toFixed(2) + "deg");
+        element.style.setProperty("--tz", "12px");
       });
 
       element.addEventListener("pointerleave", () => {
         element.style.setProperty("--ry", "0deg");
         element.style.setProperty("--rx", "0deg");
+        element.style.setProperty("--tz", "0px");
       });
     });
   }
