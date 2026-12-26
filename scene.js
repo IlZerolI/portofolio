@@ -2107,6 +2107,15 @@ function setupSystem(ui) {
     Array.from(ui.nav.children).forEach((button) => {
       button.classList.toggle("is-active", button.dataset.planet === id);
     });
+
+    const target = document.querySelector(item.link);
+    if (target) {
+      try {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (error) {
+        /* smooth scroll not supported */
+      }
+    }
   };
 
   const reset = () => {
@@ -2288,6 +2297,22 @@ function setupSystem(ui) {
     });
   });
 
+  /* panel buttons highlight the matching planet on hover */
+  Array.from(ui.nav.children).forEach((button) => {
+    const entry = entries.find((e) => e.data.id === button.dataset.planet);
+    if (!entry) return;
+    button.addEventListener("mouseenter", () => {
+      hovered = entry;
+      host.style.cursor = "pointer";
+    });
+    button.addEventListener("mouseleave", () => {
+      if (hovered === entry) {
+        hovered = null;
+        host.style.cursor = "grab";
+      }
+    });
+  });
+
   /* asteroid belt between the middle worlds */
   const beltCount = lowPower ? 60 : 200;
   const belt = new THREE.InstancedMesh(
@@ -2459,6 +2484,13 @@ function setupSystem(ui) {
   let frameId = 0;
   let lastTime = 0;
   let focusBlend = 0;
+  let lastFocused = -1;
+  let camAnimStart = -1;
+  const camAnimDuration = 0.75;
+  const camFromPos = new THREE.Vector3();
+  const camFromLook = new THREE.Vector3();
+  const camToPos = new THREE.Vector3();
+  const camToLook = new THREE.Vector3();
 
   const animate = () => {
     frameId = window.requestAnimationFrame(animate);
@@ -2550,29 +2582,65 @@ function setupSystem(ui) {
     cometTail.position.copy(cometDir).multiplyScalar(-0.8);
     cometTail.quaternion.setFromUnitVectors(cometUp, cometDir);
 
-    if (focusedIndex >= 0) {
-      const entry = entries[focusedIndex];
-      entry.mesh.getWorldPosition(planetPos);
+    if (focusedIndex !== lastFocused) {
+      camFromPos.copy(camera.position);
+      camFromLook.copy(lookAt);
 
-      /* frame every planet at roughly the same apparent size, and stand
-         slightly to the side so the sun isn't directly behind it */
-      const dist = (0.55 + entry.data.radius * 5) * (mobile ? 0.55 : 1);
-
-      offset.copy(planetPos).normalize().applyAxisAngle(up, 0.5).multiplyScalar(dist);
-      desired.copy(planetPos).add(offset);
-      desired.y += 0.55;
-      lookAt.lerp(planetPos, 0.12);
-    } else {
-      if (mobile) {
-        desired.set(pointer.x * 0.4, 6.5 - pointer.y * 0.3, 7.5);
+      if (focusedIndex >= 0) {
+        const entry = entries[focusedIndex];
+        entry.mesh.getWorldPosition(planetPos);
+        const dist = (0.55 + entry.data.radius * 5) * (mobile ? 0.55 : 1);
+        offset.copy(planetPos).normalize().applyAxisAngle(up, 0.5).multiplyScalar(dist);
+        camToPos.copy(planetPos).add(offset);
+        camToPos.y += 0.55;
+        camToLook.copy(planetPos);
       } else {
-        desired.set(pointer.x * 0.7, 4.2 - pointer.y * 0.6, 13.4);
+        if (mobile) {
+          camToPos.set(pointer.x * 0.4, 6.5 - pointer.y * 0.3, 7.5);
+        } else {
+          camToPos.set(pointer.x * 0.7, 4.2 - pointer.y * 0.6, 13.4);
+        }
+        camToLook.copy(origin);
       }
-      lookAt.lerp(origin, 0.08);
+
+      camAnimStart = time;
+      lastFocused = focusedIndex;
     }
 
-    camera.position.lerp(desired, 0.07);
-    camera.lookAt(lookAt);
+    let animT = 1;
+    if (camAnimStart >= 0) {
+      const elapsed = time - camAnimStart;
+      animT = Math.min(1, elapsed / camAnimDuration);
+      if (animT >= 1) camAnimStart = -1;
+    }
+
+    if (camAnimStart >= 0 || animT < 1) {
+      const eased = animT < 0.5
+        ? 2 * animT * animT
+        : 1 - Math.pow(-2 * animT + 2, 2) / 2;
+      camera.position.lerpVectors(camFromPos, camToPos, eased);
+      lookAt.lerpVectors(camFromLook, camToLook, eased);
+      camera.lookAt(lookAt);
+    } else {
+      if (focusedIndex >= 0) {
+        const entry = entries[focusedIndex];
+        entry.mesh.getWorldPosition(planetPos);
+        const dist = (0.55 + entry.data.radius * 5) * (mobile ? 0.55 : 1);
+        offset.copy(planetPos).normalize().applyAxisAngle(up, 0.5).multiplyScalar(dist);
+        desired.copy(planetPos).add(offset);
+        desired.y += 0.55;
+        lookAt.lerp(planetPos, 0.12);
+      } else {
+        if (mobile) {
+          desired.set(pointer.x * 0.4, 6.5 - pointer.y * 0.3, 7.5);
+        } else {
+          desired.set(pointer.x * 0.7, 4.2 - pointer.y * 0.6, 13.4);
+        }
+        lookAt.lerp(origin, 0.08);
+      }
+      camera.position.lerp(desired, 0.07);
+      camera.lookAt(lookAt);
+    }
 
     renderer.render(scene, camera);
   };
