@@ -126,14 +126,6 @@
     });
   });
 
-  /* Hero always visible: no delay, no IO dependency. */
-  const heroReveals = document.querySelectorAll("#top .reveal");
-  heroReveals.forEach((el) => {
-    el.classList.add("is-in");
-    el.style.transitionDelay = "0ms";
-    el.style.opacity = "1";
-    el.style.transform = "none";
-  });
 
   /* -------------------------------------------------------
      Cursor glow (soft, on dark panels)
@@ -152,24 +144,6 @@
     window.addEventListener("pointerleave", () => { cursorGlow.style.opacity = "0"; shown = false; });
   }
 
-  /* -------------------------------------------------------
-     Hero title: letter reveal
-  ------------------------------------------------------- */
-  const heroTitle = document.getElementById("hero-title");
-  if (heroTitle && !reduceMotion) {
-    const lines = heroTitle.querySelectorAll(".line");
-    lines.forEach((line) => {
-      const text = line.textContent;
-      line.textContent = "";
-      [...text].forEach((ch, i) => {
-        const s = document.createElement("span");
-        s.className = "letter";
-        s.textContent = ch === " " ? "\u00A0" : ch;
-        s.style.transitionDelay = (i * 35) + "ms";
-        line.appendChild(s);
-      });
-    });
-  }
 
   /* -------------------------------------------------------
      Header: border, hide on scroll down, active section
@@ -519,7 +493,7 @@
 
 /* Defer the 3D layer so Three.js does not block initial load. */
 setTimeout(() => {
-  import('./scene.js?v=20261226rr').catch(() => {});
+  import('./scene.js?v=20261226ss').catch(() => {});
 }, 3500);
 
 window.snowLevel = 0;

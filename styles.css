@@ -573,7 +573,7 @@ main > section {
 
 .hero-copy {
   position: absolute;
-  z-index: 3;
+  z-index: 10;
   top: 0;
   left: 0;
   width: 100%;
@@ -688,6 +688,7 @@ main > section {
 .hero-canvas {
   position: absolute;
   inset: 0;
+  z-index: 1;
 }
 
 .hero-canvas canvas {
@@ -702,6 +703,7 @@ main > section {
 }
 
 .hero--system .hero-copy {
+  z-index: 10;
   max-width: min(540px, 46vw);
   padding-top: clamp(6px, 7vh, 80px);
   position: absolute;
@@ -3626,24 +3628,6 @@ main > section {
 
 @media (prefers-reduced-motion: reduce) {
   .cursor-glow { display: none; }
-}
-
-/* ============================ HERO TITLE LETTER REVEAL ============================ */
-:not(.has-js) #hero-title .line .letter { opacity: 1; transform: none; }
-#hero-title .line .letter {
-  display: inline-block;
-  opacity: 0;
-  transform: translateY(0.4em);
-  transition: opacity 0.45s cubic-bezier(0.2,0,0,1), transform 0.45s cubic-bezier(0.2,0,0,1);
-}
-
-.has-js #hero-title.reveal.is-in .line .letter {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #hero-title .line .letter { opacity: 1; transform: none; transition: none; }
 }
 
 /* ============================ SOLAR SECTION ============================ */
