@@ -44,3 +44,5 @@ Thumbs.db
 # Package manager scaffolding
 .lock-win
 /node_modules/ # Only if you add Node dependencies later
+# Local screenshots
+neural-mobile.png
