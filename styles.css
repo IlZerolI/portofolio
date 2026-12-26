@@ -2821,7 +2821,7 @@ main > section {
     linear-gradient(180deg, rgba(91, 140, 255, 0.05), transparent 55%),
     radial-gradient(58% 58% at 50% 50%, rgba(123, 107, 255, 0.1), transparent 72%),
     var(--coal);
-  overflow: hidden;
+  overflow: visible;
   isolation: isolate;
 }
 
@@ -3630,7 +3630,7 @@ main > section {
   margin-top: clamp(20px, 3vw, 36px);
   border: 1px solid var(--line);
   background: radial-gradient(120% 80% at 50% 40%, rgba(123,107,255,0.08), transparent 60%), var(--coal);
-  overflow: hidden;
+  overflow: visible;
 }
 
 .solar-canvas {
@@ -3652,7 +3652,7 @@ main > section {
   margin-top: clamp(20px, 3vw, 36px);
   border: 1px solid var(--line);
   background: radial-gradient(120% 80% at 50% 40%, rgba(74,107,255,0.1), transparent 60%), var(--coal);
-  overflow: hidden;
+  overflow: visible;
 }
 
 .winter-canvas {
@@ -3794,4 +3794,152 @@ main > section {
   .cursor-glow { display: none !important; }
   html.has-cursor body,
   html.has-cursor a { cursor: auto; }
+}
+
+/* ============================ SNOW CAPS ============================ */
+.snow-cap,
+.hero-panel, .system-panel, .stack-panel,
+.solar-stage, .winter-stage, .neural-stage, .hero-stage,
+.work article, .btn, .btn-solid, .btn-ghost {
+  position: relative;
+}
+
+.snow-cap::before,
+.hero-panel::before, .system-panel::before, .stack-panel::before,
+.solar-stage::before, .winter-stage::before, .neural-stage::before, .hero-stage::before,
+.work article::before, .btn::before, .btn-solid::before, .btn-ghost::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: -3px;
+  right: -3px;
+  height: 11px;
+  pointer-events: none;
+  z-index: 3;
+  background:
+    radial-gradient(ellipse 28% 100% at 8% 100%, rgba(255,255,255,0.95), transparent 70%),
+    radial-gradient(ellipse 22% 100% at 24% 100%, rgba(210,230,255,0.9), transparent 70%),
+    radial-gradient(ellipse 30% 100% at 42% 100%, rgba(255,255,255,0.95), transparent 70%),
+    radial-gradient(ellipse 20% 100% at 60% 100%, rgba(200,225,255,0.85), transparent 70%),
+    radial-gradient(ellipse 26% 100% at 78% 100%, rgba(255,255,255,0.95), transparent 70%),
+    radial-gradient(ellipse 18% 100% at 92% 100%, rgba(215,235,255,0.9), transparent 70%);
+  border-radius: 6px 6px 0 0;
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow-cap::before,
+  .hero-panel::before, .system-panel::before, .stack-panel::before,
+  .solar-stage::before, .winter-stage::before, .neural-stage::before, .hero-stage::before,
+  .work article::before, .btn::before, .btn-solid::before, .btn-ghost::before {
+    opacity: 0.5;
+  }
+}
+
+/* ============================ FALLING SNOW ============================ */
+.snow-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  mix-blend-mode: screen;
+}
+
+/* ============================ SNOWMAN ============================ */
+.snowman-stage {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.snowball {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffffff, #dce6ff 60%, #b8c8f0 100%);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25), inset -2px -2px 4px rgba(0,0,0,0.1);
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  z-index: 6;
+}
+
+.snowman-part {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffffff, #e0e8ff 60%, #c0d0f0 100%);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  pointer-events: none;
+}
+
+.snowman-face {
+  position: absolute;
+  pointer-events: none;
+  z-index: 7;
+}
+
+.snowman-face .eye {
+  position: absolute;
+  width: 14%;
+  height: 14%;
+  border-radius: 50%;
+  background: #1a1a2e;
+  transform: translate(-50%, -50%);
+}
+
+.snowman-face .nose {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 14px solid #ff8a3d;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.snowman-face .mouth {
+  position: absolute;
+  width: 30%;
+  height: 4px;
+  background: #1a1a2e;
+  border-radius: 2px;
+  transform: translate(-50%, -50%);
+}
+
+.snowman-button {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #1a1a2e;
+  pointer-events: none;
+  z-index: 7;
+  transform: translate(-50%, -50%);
+}
+
+.snowman-arm {
+  position: absolute;
+  width: 28px;
+  height: 3px;
+  background: #6b4a2b;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 7;
+}
+
+.snowman-reset {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  pointer-events: auto;
+  z-index: 8;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  background: rgba(20,24,40,0.85);
+  color: #e8ecff;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 6px;
+  cursor: pointer;
 }

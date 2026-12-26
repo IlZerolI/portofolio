@@ -492,5 +492,260 @@
 
 /* Defer the 3D layer so Three.js does not block initial load. */
 setTimeout(() => {
-  import('./scene.js?v=20261226ee').catch(() => {});
+  import('./scene.js?v=20261226ff').catch(() => {});
 }, 3500);
+
+/* Falling snow overlay */
+(function () {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isMobile = window.matchMedia("(max-width: 760px)").matches;
+  const count = reduce ? 0 : (isMobile ? 25 : 50);
+
+  const canvas = document.createElement("canvas");
+  canvas.className = "snow-overlay";
+  canvas.setAttribute("aria-hidden", "true");
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext("2d");
+
+  let w = 0, h = 0;
+  const resize = () => {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  };
+  resize();
+  window.addEventListener("resize", resize);
+
+  const flakes = [];
+  for (let i = 0; i < count; i++) {
+    flakes.push({
+      x: Math.random() * (w || window.innerWidth),
+      y: Math.random() * (h || window.innerHeight),
+      r: 1 + Math.random() * 2.5,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: 0.3 + Math.random() * 0.8,
+      a: 0.3 + Math.random() * 0.5
+    });
+  }
+
+  // still sprinkle for reduced motion
+  if (reduce) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    ctx.scale(dpr, dpr);
+    ctx.fillStyle = "rgba(255,255,255,0.5)";
+    for (let i = 0; i < 40; i++) {
+      ctx.beginPath();
+      ctx.arc(Math.random() * window.innerWidth, Math.random() * window.innerHeight, 1 + Math.random() * 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    return;
+  }
+
+  let running = true;
+  document.addEventListener("visibilitychange", () => {
+    running = !document.hidden;
+    if (running) loop();
+  });
+
+  function loop() {
+    if (!running) return;
+    ctx.clearRect(0, 0, w, h);
+    for (const f of flakes) {
+      f.x += f.vx;
+      f.y += f.vy;
+      if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+      if (f.x > w + 5) f.x = -5;
+      if (f.x < -5) f.x = w + 5;
+      ctx.globalAlpha = f.a;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+/* Playable snowball / snowman */
+(function () {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const stage = document.createElement("div");
+  stage.className = "snowman-stage";
+  stage.setAttribute("aria-hidden", "true");
+  document.body.appendChild(stage);
+
+  const resetBtn = document.createElement("button");
+  resetBtn.className = "snowman-reset";
+  resetBtn.type = "button";
+  resetBtn.textContent = "Reset snowman";
+  stage.appendChild(resetBtn);
+
+  const ball = document.createElement("div");
+  ball.className = "snowball";
+  stage.appendChild(ball);
+
+  const parts = []; // {el, x, y, size}
+
+  let size = 26;
+  let x = window.innerWidth - 60;
+  let y = window.innerHeight - 60;
+  let dragging = false;
+  let moved = 0;
+  let startX = 0, startY = 0;
+  let lastX = 0, lastY = 0;
+
+  function renderBall() {
+    ball.style.width = size + "px";
+    ball.style.height = size + "px";
+    ball.style.left = (x - size / 2) + "px";
+    ball.style.top = (y - size / 2) + "px";
+  }
+  renderBall();
+
+  function makePart(px, py, psize) {
+    const el = document.createElement("div");
+    el.className = "snowman-part";
+    el.style.width = psize + "px";
+    el.style.height = psize + "px";
+    el.style.left = (px - psize / 2) + "px";
+    el.style.top = (py - psize / 2) + "px";
+    stage.appendChild(el);
+    parts.push({ el, x: px, y: py, size: psize });
+    return el;
+  }
+
+  function clearParts() {
+    parts.forEach((p) => p.el.remove());
+    parts.length = 0;
+    // remove face
+    const face = stage.querySelector(".snowman-face");
+    if (face) face.remove();
+    const arms = stage.querySelectorAll(".snowman-arm");
+    arms.forEach((a) => a.remove());
+  }
+
+  function finishSnowman() {
+    if (parts.length < 3) return;
+    // sort parts by size desc (base = largest)
+    const sorted = [...parts].sort((a, b) => b.size - a.size);
+    const base = sorted[0], mid = sorted[1], head = sorted[2];
+    // position them stacked vertically centered on base
+    const cx = base.x;
+    let curY = base.y;
+    base.el.style.left = (cx - base.size / 2) + "px";
+    base.el.style.top = (curY - base.size / 2) + "px";
+    curY -= (base.size + mid.size) / 2 - 4;
+    mid.el.style.left = (cx - mid.size / 2) + "px";
+    mid.el.style.top = (curY - mid.size / 2) + "px";
+    curY -= (mid.size + head.size) / 2 - 4;
+    head.el.style.left = (cx - head.size / 2) + "px";
+    head.el.style.top = (curY - head.size / 2) + "px";
+
+    // face on head
+    const face = document.createElement("div");
+    face.className = "snowman-face";
+    face.style.left = (cx - head.size / 2) + "px";
+    face.style.top = (curY - head.size / 2) + "px";
+    face.style.width = head.size + "px";
+    face.style.height = head.size + "px";
+    face.innerHTML = `
+      <span class="eye" style="left:30%;top:35%"></span>
+      <span class="eye" style="left:62%;top:35%"></span>
+      <span class="nose" style="left:46%;top:50%"></span>
+      <span class="mouth" style="left:34%;top:68%"></span>
+    `;
+    stage.appendChild(face);
+
+    // buttons on middle
+    for (let i = 0; i < 2; i++) {
+      const btn = document.createElement("span");
+      btn.className = "snowman-button";
+      btn.style.left = (cx - 3) + "px";
+      btn.style.top = (mid.y - mid.size / 2 + mid.size * 0.35 + i * (mid.size * 0.2)) + "px";
+      stage.appendChild(btn);
+    }
+
+    // stick arms
+    const armL = document.createElement("div");
+    armL.className = "snowman-arm";
+    armL.style.left = (cx - mid.size / 2 - 24) + "px";
+    armL.style.top = (mid.y - 4) + "px";
+    armL.style.transform = "rotate(-20deg)";
+    stage.appendChild(armL);
+    const armR = document.createElement("div");
+    armR.className = "snowman-arm";
+    armR.style.left = (cx + mid.size / 2 - 4) + "px";
+    armR.style.top = (mid.y - 4) + "px";
+    armR.style.transform = "rotate(20deg)";
+    stage.appendChild(armR);
+  }
+
+  function onDown(e) {
+    if (e.target === resetBtn) return;
+    if (e.button && e.button !== 0) return;
+    dragging = true;
+    moved = 0;
+    startX = e.clientX;
+    startY = e.clientY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    ball.style.cursor = "grabbing";
+    try { ball.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  function onMove(e) {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    x += dx;
+    y += dy;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    moved += Math.hypot(dx, dy);
+    // grow as it rolls
+    size = Math.min(70, size + Math.hypot(dx, dy) * 0.15);
+    renderBall();
+  }
+  function onUp(e) {
+    if (!dragging) return;
+    dragging = false;
+    ball.style.cursor = "grab";
+    try { ball.releasePointerCapture(e.pointerId); } catch (err) {}
+    if (moved > 8 && size > 30) {
+      makePart(x, y, size);
+      // reset ball
+      size = 26;
+      x = window.innerWidth - 60;
+      y = window.innerHeight - 60;
+      renderBall();
+      if (parts.length >= 3) finishSnowman();
+    } else {
+      // snap back
+      size = 26;
+      x = window.innerWidth - 60;
+      y = window.innerHeight - 60;
+      renderBall();
+    }
+  }
+
+  ball.addEventListener("pointerdown", onDown);
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
+
+  resetBtn.addEventListener("click", () => {
+    clearParts();
+    size = 26;
+    x = window.innerWidth - 60;
+    y = window.innerHeight - 60;
+    renderBall();
+  });
+
+  window.addEventListener("resize", () => {
+    x = Math.min(x, window.innerWidth - 30);
+    y = Math.min(y, window.innerHeight - 30);
+    renderBall();
+  });
+})();
