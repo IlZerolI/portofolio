@@ -2706,57 +2706,105 @@ function mountWinter(container) {
   if (!renderer) return;
 
   const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x0a1224, 0.06);
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-  camera.position.set(0, 3, 7);
+  camera.position.set(0, 2.6, 6.4);
   camera.lookAt(0, 0, 0);
 
   const group = new THREE.Group();
   scene.add(group);
 
-  // starfield / snow dust
-  const dustCount = isMobileWidth() ? 120 : 300;
-  const dustGeo = new THREE.BufferGeometry();
-  const dustPos = new Float32Array(dustCount * 3);
-  for (let i = 0; i < dustCount; i++) {
-    dustPos[i*3] = (Math.random() - 0.5) * 16;
-    dustPos[i*3+1] = (Math.random() - 0.5) * 12;
-    dustPos[i*3+2] = (Math.random() - 0.5) * 16;
-  }
-  dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
-  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: getGlowTexture(), color: 0xc8d4ff, size: 0.04, transparent: true, opacity: 0.6, alphaTest: 0.01, sizeAttenuation: true, depthWrite: false }));
-  scene.add(dust);
-
-  scene.add(new THREE.AmbientLight(0x8aa0d8, 0.6));
-  const key = new THREE.DirectionalLight(0xc8d4ff, 1.2);
+  scene.add(new THREE.AmbientLight(0x8aa0d8, 0.5));
+  const key = new THREE.DirectionalLight(0xc8d4ff, 1.3);
   key.position.set(4, 6, 4);
   scene.add(key);
+  const rim = new THREE.DirectionalLight(0x7b6bff, 0.9);
+  rim.position.set(-4, 3, -5);
+  scene.add(rim);
+  const fill = new THREE.PointLight(0x9ad4ff, 1.2, 12);
+  fill.position.set(0, 1.5, 2);
+  scene.add(fill);
 
-  // frozen crystal cluster
-  const crystalMat = new THREE.MeshStandardMaterial({ color: 0x9ad4ff, emissive: 0x4a6bff, emissiveIntensity: 0.6, roughness: 0.2, metalness: 0.4, transparent: true, opacity: 0.85 });
+  // frosty pond base
+  const baseMat = new THREE.MeshStandardMaterial({
+    color: 0x1a2240, emissive: 0x2a3a6a, emissiveIntensity: 0.35,
+    roughness: 0.15, metalness: 0.75, transparent: true, opacity: 0.92
+  });
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.9, 0.18, 48), baseMat);
+  base.position.y = -0.5;
+  group.add(base);
+
+  // rim ice ring
+  const rimIce = new THREE.Mesh(
+    new THREE.TorusGeometry(2.7, 0.06, 12, 64),
+    new THREE.MeshStandardMaterial({ color: 0xdce6ff, emissive: 0x9ad4ff, emissiveIntensity: 0.8, roughness: 0.1, metalness: 0.9, transparent: true, opacity: 0.85 })
+  );
+  rimIce.rotation.x = Math.PI / 2;
+  rimIce.position.y = -0.4;
+  group.add(rimIce);
+
+  // ice crystals: faceted shards
+  const crystalCount = isMobileWidth() ? 8 : 14;
   const crystals = [];
-  const crystalCount = isMobileWidth() ? 6 : 10;
+  const crystalMats = [];
   for (let i = 0; i < crystalCount; i++) {
-    const h = 1.0 + Math.random() * 2.0;
-    const geo = new THREE.ConeGeometry(0.12 + Math.random() * 0.18, h, 5);
-    const m = new THREE.Mesh(geo, crystalMat);
+    const h = 1.2 + Math.random() * 2.4;
+    const r = 0.08 + Math.random() * 0.18;
+    const geo = new THREE.ConeGeometry(r, h, 5 + Math.floor(Math.random() * 3));
+    const mat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color().setHSL(0.58 + Math.random() * 0.06, 0.7, 0.7 + Math.random() * 0.2),
+      emissive: 0x4a6bff,
+      emissiveIntensity: 0.5 + Math.random() * 0.4,
+      roughness: 0.12,
+      metalness: 0.55,
+      transparent: true,
+      opacity: 0.82 + Math.random() * 0.15
+    });
+    crystalMats.push(mat);
+    const m = new THREE.Mesh(geo, mat);
     const a = Math.random() * Math.PI * 2;
-    const rad = 0.5 + Math.random() * 1.6;
+    const rad = 0.3 + Math.random() * 1.9;
     m.position.set(Math.cos(a) * rad, h * 0.5 - 0.4, Math.sin(a) * rad);
-    m.rotation.set((Math.random() - 0.5) * 0.6, Math.random() * Math.PI, (Math.random() - 0.5) * 0.6);
+    m.rotation.set((Math.random() - 0.5) * 0.7, Math.random() * Math.PI, (Math.random() - 0.5) * 0.7);
+    const sc = 0.7 + Math.random() * 0.6;
+    m.scale.setScalar(sc);
     group.add(m);
     crystals.push(m);
   }
 
-  // base disc (frozen lake)
-  const base = new THREE.Mesh(
-    new THREE.CylinderGeometry(2.4, 2.6, 0.15, 32),
-    new THREE.MeshStandardMaterial({ color: 0x1a2240, emissive: 0x2a3a6a, emissiveIntensity: 0.3, roughness: 0.3, metalness: 0.6, transparent: true, opacity: 0.9 })
+  // smaller secondary shards near base
+  const shardCount = isMobileWidth() ? 6 : 12;
+  for (let i = 0; i < shardCount; i++) {
+    const h = 0.4 + Math.random() * 0.9;
+    const geo = new THREE.ConeGeometry(0.05 + Math.random() * 0.08, h, 4);
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0xe8f2ff,
+      emissive: 0x9ad4ff,
+      emissiveIntensity: 0.7,
+      roughness: 0.08,
+      metalness: 0.85,
+      transparent: true,
+      opacity: 0.7
+    });
+    const m = new THREE.Mesh(geo, mat);
+    const a = Math.random() * Math.PI * 2;
+    const rad = 1.0 + Math.random() * 1.6;
+    m.position.set(Math.cos(a) * rad, h * 0.5 - 0.45, Math.sin(a) * rad);
+    m.rotation.set((Math.random() - 0.5) * 1.0, Math.random() * Math.PI, (Math.random() - 0.5) * 1.0);
+    group.add(m);
+    crystals.push(m);
+  }
+
+  // cold fog near base
+  const fogPlane = new THREE.Mesh(
+    new THREE.CircleGeometry(3.4, 48),
+    new THREE.MeshBasicMaterial({ color: 0x9ad4ff, transparent: true, opacity: 0.12, side: THREE.DoubleSide })
   );
-  base.position.y = -0.5;
-  group.add(base);
+  fogPlane.rotation.x = -Math.PI / 2;
+  fogPlane.position.y = -0.35;
+  group.add(fogPlane);
 
-
-  // center and scale the cluster to fill ~60% of the stage height
+  // centre and scale
   const box = new THREE.Box3().setFromObject(group);
   const size3 = new THREE.Vector3();
   box.getSize(size3);
@@ -2768,21 +2816,37 @@ function mountWinter(container) {
   group.scale.setScalar(scale);
   group.position.multiplyScalar(scale);
 
-  // snow particles drifting inside
-  const snowCount = isMobileWidth() ? 60 : 150;
+  // drifting snow particles (added after scaling)
+  const snowCount = isMobileWidth() ? 120 : 280;
   const snowGeo = new THREE.BufferGeometry();
   const snowPos = new Float32Array(snowCount * 3);
+  const snowVel = new Float32Array(snowCount);
   for (let i = 0; i < snowCount; i++) {
-    snowPos[i*3] = (Math.random() - 0.5) * 5;
+    snowPos[i*3] = (Math.random() - 0.5) * 6;
     snowPos[i*3+1] = Math.random() * 4 - 0.5;
-    snowPos[i*3+2] = (Math.random() - 0.5) * 5;
+    snowPos[i*3+2] = (Math.random() - 0.5) * 6;
+    snowVel[i] = 0.004 + Math.random() * 0.006;
   }
   snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPos, 3));
-  const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ map: getGlowTexture(), color: 0xffffff, size: 0.035, transparent: true, opacity: 0.8, alphaTest: 0.01, sizeAttenuation: true, depthWrite: false }));
+  const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ map: getGlowTexture(), color: 0xffffff, size: 0.06, transparent: true, opacity: 0.9, alphaTest: 0.01, sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   group.add(snow);
 
+  // dust starfield
+  const dustCount = isMobileWidth() ? 80 : 200;
+  const dustGeo = new THREE.BufferGeometry();
+  const dustPos = new Float32Array(dustCount * 3);
+  for (let i = 0; i < dustCount; i++) {
+    dustPos[i*3] = (Math.random() - 0.5) * 16;
+    dustPos[i*3+1] = (Math.random() - 0.5) * 12;
+    dustPos[i*3+2] = (Math.random() - 0.5) * 16;
+  }
+  dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: getGlowTexture(), color: 0xc8d4ff, size: 0.03, transparent: true, opacity: 0.4, alphaTest: 0.01, sizeAttenuation: true, depthWrite: false }));
+  scene.add(dust);
+
+  // interaction
   let dragging = false, lastX = 0, lastY = 0;
-  const onDown = (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; };
+  const onDown = (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; container.style.cursor = "grabbing"; };
   const onMove = (e) => {
     if (!dragging) return;
     const dx = e.clientX - lastX;
@@ -2791,7 +2855,8 @@ function mountWinter(container) {
     group.rotation.x += dy * 0.005;
     lastX = e.clientX; lastY = e.clientY;
   };
-  const onUp = () => { dragging = false; };
+  const onUp = () => { dragging = false; container.style.cursor = "grab"; };
+  container.style.cursor = "grab";
   container.addEventListener("pointerdown", onDown);
   window.addEventListener("pointermove", onMove);
   window.addEventListener("pointerup", onUp);
@@ -2812,13 +2877,19 @@ function mountWinter(container) {
   const animate = () => {
     frameId = requestAnimationFrame(animate);
     const t = clock.getElapsedTime();
-    if (!dragging && !reduceMotion) group.rotation.y += 0.0015;
-    crystals.forEach((c, i) => { c.rotation.y = t * 0.3 + i; });
-    // drift snow
+    if (!dragging && !reduceMotion) group.rotation.y += 0.0012;
+    crystalMats.forEach((m, i) => {
+      m.emissiveIntensity = 0.5 + 0.25 * Math.sin(t * 1.6 + i);
+    });
     const arr = snow.geometry.attributes.position.array;
     for (let i = 0; i < snowCount; i++) {
-      arr[i*3+1] -= 0.003;
-      if (arr[i*3+1] < -1) arr[i*3+1] = 3.5;
+      arr[i*3+1] -= snowVel[i];
+      arr[i*3] += Math.sin(t * 0.5 + i) * 0.001;
+      if (arr[i*3+1] < -1.5) {
+        arr[i*3+1] = 3.5;
+        arr[i*3] = (Math.random() - 0.5) * 6;
+        arr[i*3+2] = (Math.random() - 0.5) * 6;
+      }
     }
     snow.geometry.attributes.position.needsUpdate = true;
     dust.rotation.y = t * 0.02;
@@ -2836,7 +2907,6 @@ function mountWinter(container) {
     start();
   }
 }
-
 
 /* ---------------------------------------------------------
    Boot

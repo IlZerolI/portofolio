@@ -492,7 +492,7 @@
 
 /* Defer the 3D layer so Three.js does not block initial load. */
 setTimeout(() => {
-  import('./scene.js?v=20261226kk').catch(() => {});
+  import('./scene.js?v=20261226ll').catch(() => {});
 }, 3500);
 
 window.snowLevel = 0;
@@ -501,7 +501,7 @@ window.snowLevel = 0;
 (function () {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isMobile = window.matchMedia("(max-width: 760px)").matches;
-  const count = reduce ? 0 : (isMobile ? 25 : 50);
+  const count = reduce ? 0 : (isMobile ? 60 : 120);
 
   const canvas = document.createElement("canvas");
   canvas.className = "snow-overlay";
@@ -538,10 +538,10 @@ window.snowLevel = 0;
     flakes.push({
       x: Math.random() * (w || window.innerWidth),
       y: Math.random() * (h || window.innerHeight),
-      r: 1 + Math.random() * 2.5,
-      vx: (Math.random() - 0.5) * 0.4,
-      vy: 0.3 + Math.random() * 0.8,
-      a: 0.3 + Math.random() * 0.5
+      r: 2 + Math.random() * 3.5,
+      vx: (Math.random() - 0.5) * 0.7,
+      vy: 0.5 + Math.random() * 1.2,
+      a: 0.5 + Math.random() * 0.5
     });
   }
   // grow flakes with snowLevel
@@ -552,10 +552,10 @@ window.snowLevel = 0;
       flakes.push({
         x: Math.random() * (w || window.innerWidth),
         y: Math.random() * (h || window.innerHeight),
-        r: 1 + Math.random() * (2.5 + lvl),
-        vx: (Math.random() - 0.5) * 0.4,
-        vy: 0.3 + Math.random() * 0.8,
-        a: 0.3 + Math.random() * 0.5
+        r: 2 + Math.random() * (3.5 + lvl),
+        vx: (Math.random() - 0.5) * 0.7,
+        vy: 0.5 + Math.random() * 1.2,
+        a: 0.5 + Math.random() * 0.5
       });
     }
   });
@@ -604,6 +604,14 @@ window.snowLevel = 0;
     requestAnimationFrame(loop);
   }
   loop();
+})();
+
+/* Drifting snow tufts at page bottom */
+(function () {
+  const el = document.createElement("div");
+  el.className = "snow-tufts";
+  el.setAttribute("aria-hidden", "true");
+  document.body.appendChild(el);
 })();
 
 /* Playable snowball / snowman */
@@ -748,10 +756,10 @@ window.snowLevel = 0;
     const r = box.getBoundingClientRect();
     if (e.clientY - r.top > 16) return;
 
-    // create ball at grab point
+    // create ball at grab point (page coords so it stays put on scroll)
     size = 26;
-    x = e.clientX;
-    y = e.clientY;
+    x = e.clientX + window.scrollX;
+    y = e.clientY + window.scrollY;
     ball = makeBall(x, y, size);
     dragging = true;
     moved = 0;
