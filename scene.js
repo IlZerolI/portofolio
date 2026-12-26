@@ -2811,7 +2811,7 @@ function mountWinter(container) {
   const center = new THREE.Vector3();
   box.getCenter(center);
   group.position.sub(center);
-  const targetH = 2.6;
+  const targetH = 3.6;
   const scale = size3.y > 0 ? targetH / size3.y : 1;
   group.scale.setScalar(scale);
   group.position.multiplyScalar(scale);
@@ -2828,7 +2828,7 @@ function mountWinter(container) {
     snowVel[i] = 0.004 + Math.random() * 0.006;
   }
   snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPos, 3));
-  const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ map: getGlowTexture(), color: 0xffffff, size: 0.06, transparent: true, opacity: 0.9, alphaTest: 0.01, sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ map: getGlowTexture(), color: 0xffffff, size: 0.03, transparent: true, opacity: 0.5, alphaTest: 0.01, sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   group.add(snow);
 
   // dust starfield

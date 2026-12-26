@@ -492,7 +492,7 @@
 
 /* Defer the 3D layer so Three.js does not block initial load. */
 setTimeout(() => {
-  import('./scene.js?v=20261226ll').catch(() => {});
+  import('./scene.js?v=20261226mm').catch(() => {});
 }, 3500);
 
 window.snowLevel = 0;
@@ -535,13 +535,14 @@ window.snowLevel = 0;
   const flakes = [];
   const baseCount = count;
   for (let i = 0; i < baseCount; i++) {
+    const big = Math.random() < 0.08;
     flakes.push({
       x: Math.random() * (w || window.innerWidth),
       y: Math.random() * (h || window.innerHeight),
-      r: 2 + Math.random() * 3.5,
-      vx: (Math.random() - 0.5) * 0.7,
-      vy: 0.5 + Math.random() * 1.2,
-      a: 0.5 + Math.random() * 0.5
+      r: big ? (2.5 + Math.random() * 1.5) : (1 + Math.random() * 1.5),
+      vx: (Math.random() - 0.5) * 0.5,
+      vy: 0.4 + Math.random() * 0.9,
+      a: 0.25 + Math.random() * 0.25
     });
   }
   // grow flakes with snowLevel
@@ -552,10 +553,10 @@ window.snowLevel = 0;
       flakes.push({
         x: Math.random() * (w || window.innerWidth),
         y: Math.random() * (h || window.innerHeight),
-        r: 2 + Math.random() * (3.5 + lvl),
-        vx: (Math.random() - 0.5) * 0.7,
-        vy: 0.5 + Math.random() * 1.2,
-        a: 0.5 + Math.random() * 0.5
+        r: 1 + Math.random() * 1.5,
+        vx: (Math.random() - 0.5) * 0.5,
+        vy: 0.4 + Math.random() * 0.9,
+        a: 0.25 + Math.random() * 0.25
       });
     }
   });
@@ -591,7 +592,7 @@ window.snowLevel = 0;
       if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
       if (f.x > w + 5) f.x = -5;
       if (f.x < -5) f.x = w + 5;
-      const rr = f.r * (1 + window.snowLevel * 0.4);
+      const rr = f.r * (1 + window.snowLevel * 0.15);
       const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, rr * 2);
       grad.addColorStop(0, "rgba(255,255,255," + f.a + ")");
       grad.addColorStop(1, "rgba(255,255,255,0)");
