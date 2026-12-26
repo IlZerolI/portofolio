@@ -2676,26 +2676,26 @@ function mountSolar(container) {
   if (!renderer) return;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
-  camera.position.set(0, 6, 11);
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+  camera.position.set(0, 5, 16);
 
   const system = new THREE.Group();
   scene.add(system);
 
   // starfield
-  const starCount = isMobileWidth() ? 200 : 600;
+  const starCount = isMobileWidth() ? 180 : 500;
   const starGeo = new THREE.BufferGeometry();
   const starPos = new Float32Array(starCount * 3);
   for (let i = 0; i < starCount; i++) {
-    starPos[i*3] = (Math.random() - 0.5) * 60;
-    starPos[i*3+1] = (Math.random() - 0.5) * 40;
-    starPos[i*3+2] = (Math.random() - 0.5) * 60;
+    starPos[i*3] = (Math.random() - 0.5) * 70;
+    starPos[i*3+1] = (Math.random() - 0.5) * 50;
+    starPos[i*3+2] = (Math.random() - 0.5) * 70;
   }
   starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
-  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.08, transparent: true, opacity: 0.6 }));
+  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xb8c4ff, size: 0.07, transparent: true, opacity: 0.7 }));
   scene.add(stars);
 
-  scene.add(new THREE.AmbientLight(0x9aa2c8, 0.9));
+  scene.add(new THREE.AmbientLight(0x9aa2c8, 0.7));
 
   const sun = new THREE.Mesh(
     new THREE.IcosahedronGeometry(0.7, 2),
@@ -2729,16 +2729,15 @@ function mountSolar(container) {
     );
     mesh.position.x = p.orbit;
     orbit.add(mesh);
-    orbits.push({ orbit, mesh, speed: p.speed, phase: Math.random() * Math.PI * 2 });
-  });
 
-  // orbit rings
-  planets.forEach((p) => {
+    // orbit ring inside the orbit group so it tilts with the orbit
     const ringGeo = new THREE.RingGeometry(p.orbit - 0.02, p.orbit + 0.02, 64);
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.08, side: THREE.DoubleSide });
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.1, side: THREE.DoubleSide });
     const ring = new THREE.Mesh(ringGeo, ringMat);
     ring.rotation.x = Math.PI / 2;
-    system.add(ring);
+    orbit.add(ring);
+
+    orbits.push({ orbit, mesh, speed: p.speed, phase: Math.random() * Math.PI * 2 });
   });
 
   let dragging = false, lastX = 0, lastY = 0;
@@ -2790,6 +2789,131 @@ function mountSolar(container) {
     start();
   }
 }
+
+function mountWinter(container) {
+  if (!container) return;
+
+  const renderer = makeRenderer(container, isMobileWidth() ? 1 : 1.5);
+  if (!renderer) return;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+  camera.position.set(0, 4, 9);
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  // starfield / snow dust
+  const dustCount = isMobileWidth() ? 120 : 300;
+  const dustGeo = new THREE.BufferGeometry();
+  const dustPos = new Float32Array(dustCount * 3);
+  for (let i = 0; i < dustCount; i++) {
+    dustPos[i*3] = (Math.random() - 0.5) * 16;
+    dustPos[i*3+1] = (Math.random() - 0.5) * 12;
+    dustPos[i*3+2] = (Math.random() - 0.5) * 16;
+  }
+  dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xc8d4ff, size: 0.06, transparent: true, opacity: 0.6 }));
+  scene.add(dust);
+
+  scene.add(new THREE.AmbientLight(0x8aa0d8, 0.6));
+  const key = new THREE.DirectionalLight(0xc8d4ff, 1.2);
+  key.position.set(4, 6, 4);
+  scene.add(key);
+
+  // frozen crystal cluster
+  const crystalMat = new THREE.MeshStandardMaterial({ color: 0x9ad4ff, emissive: 0x4a6bff, emissiveIntensity: 0.6, roughness: 0.2, metalness: 0.4, transparent: true, opacity: 0.85 });
+  const crystals = [];
+  const crystalCount = isMobileWidth() ? 6 : 10;
+  for (let i = 0; i < crystalCount; i++) {
+    const h = 0.6 + Math.random() * 1.6;
+    const geo = new THREE.ConeGeometry(0.12 + Math.random() * 0.18, h, 5);
+    const m = new THREE.Mesh(geo, crystalMat);
+    const a = Math.random() * Math.PI * 2;
+    const rad = 0.3 + Math.random() * 1.2;
+    m.position.set(Math.cos(a) * rad, h * 0.5 - 0.4, Math.sin(a) * rad);
+    m.rotation.set((Math.random() - 0.5) * 0.6, Math.random() * Math.PI, (Math.random() - 0.5) * 0.6);
+    group.add(m);
+    crystals.push(m);
+  }
+
+  // base disc (frozen lake)
+  const base = new THREE.Mesh(
+    new THREE.CylinderGeometry(2.4, 2.6, 0.15, 32),
+    new THREE.MeshStandardMaterial({ color: 0x1a2240, emissive: 0x2a3a6a, emissiveIntensity: 0.3, roughness: 0.3, metalness: 0.6, transparent: true, opacity: 0.9 })
+  );
+  base.position.y = -0.5;
+  group.add(base);
+
+  // snow particles drifting inside
+  const snowCount = isMobileWidth() ? 60 : 150;
+  const snowGeo = new THREE.BufferGeometry();
+  const snowPos = new Float32Array(snowCount * 3);
+  for (let i = 0; i < snowCount; i++) {
+    snowPos[i*3] = (Math.random() - 0.5) * 5;
+    snowPos[i*3+1] = Math.random() * 4 - 0.5;
+    snowPos[i*3+2] = (Math.random() - 0.5) * 5;
+  }
+  snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPos, 3));
+  const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.05, transparent: true, opacity: 0.8 }));
+  group.add(snow);
+
+  let dragging = false, lastX = 0, lastY = 0;
+  const onDown = (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; };
+  const onMove = (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    group.rotation.y += dx * 0.005;
+    group.rotation.x += dy * 0.005;
+    lastX = e.clientX; lastY = e.clientY;
+  };
+  const onUp = () => { dragging = false; };
+  container.addEventListener("pointerdown", onDown);
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
+
+  const clock = new THREE.Clock();
+  let frameId = 0;
+
+  const resize = () => {
+    const w = container.clientWidth || 1;
+    const h = container.clientHeight || 1;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  };
+  resize();
+  window.addEventListener("resize", resize);
+
+  const animate = () => {
+    frameId = requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+    if (!dragging && !reduceMotion) group.rotation.y += 0.0015;
+    crystals.forEach((c, i) => { c.rotation.y = t * 0.3 + i; });
+    // drift snow
+    const arr = snow.geometry.attributes.position.array;
+    for (let i = 0; i < snowCount; i++) {
+      arr[i*3+1] -= 0.003;
+      if (arr[i*3+1] < -1) arr[i*3+1] = 3.5;
+    }
+    snow.geometry.attributes.position.needsUpdate = true;
+    dust.rotation.y = t * 0.02;
+    renderer.render(scene, camera);
+  };
+
+  const start = () => { if (frameId) return; clock.start(); animate(); };
+  const stop = () => { if (!frameId) return; cancelAnimationFrame(frameId); frameId = 0; };
+
+  watchVisibility(container, start, stop);
+
+  if (reduceMotion) {
+    renderer.render(scene, camera);
+  } else {
+    start();
+  }
+}
+
 
 /* ---------------------------------------------------------
    Boot
@@ -2844,10 +2968,32 @@ function boot3D() {
   mount(document.getElementById("contactObject"), "contact");
 
   const mountHero3D = () => {
-    mountSolar(solarEl);
-    setupSystem(systemUi);
+    setTimeout(() => setupSystem(systemUi), 0);
   };
   setTimeout(mountHero3D, 0);
+
+  // lazy-mount the below-fold 3D scenes when they scroll into view
+  const lazyMount = (el, fn) => {
+    if (!el) return;
+    let done = false;
+    const run = () => {
+      if (done) return;
+      done = true;
+      try { fn(el); } catch (e) { /* ignore */ }
+    };
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) { run(); io.disconnect(); }
+        });
+      }, { rootMargin: "200px" });
+      io.observe(el);
+    } else {
+      setTimeout(run, 1000);
+    }
+  };
+  lazyMount(solarEl, mountSolar);
+  lazyMount(document.getElementById("winterObject"), mountWinter);
 
   const stackSection = document.querySelector(".stack");
   const stackUi = {
@@ -2868,17 +3014,20 @@ function boot3D() {
       }
     }
 
-    const neural = mountNeural(document.getElementById("neuralObject"));
+    setTimeout(() => {
+      const neural = mountNeural(document.getElementById("neuralObject"));
+      setupNeuralPanel(
+        document.getElementById("neuralRun"),
+        document.getElementById("neuralToken"),
+        document.getElementById("neuralBars"),
+        neural ? neural.run : null
+      );
+    }, 0);
 
-    setupNeuralPanel(
-      document.getElementById("neuralRun"),
-      document.getElementById("neuralToken"),
-      document.getElementById("neuralBars"),
-      neural ? neural.run : null
-    );
+    // winter is lazy-mounted via IntersectionObserver above
   };
 
-  setTimeout(mountBelowFold, 0);
+  setTimeout(mountBelowFold, 100);
   }
 }
 
