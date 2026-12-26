@@ -1325,8 +1325,13 @@ main > section {
   gap: 16px;
   text-decoration: none;
   transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(var(--tz, 0px));
-  transition: transform 0.5s var(--ease-out);
+  transition: transform 0.2s var(--ease-out);
   will-change: transform;
+}
+
+.card-link:active {
+  transform: perspective(1100px) scale(0.98);
+  transition: transform 0.12s ease;
 }
 
 .card-visual {
@@ -1336,7 +1341,7 @@ main > section {
   border: 1px solid var(--line);
   background: var(--graphite);
   aspect-ratio: 16 / 10;
-  transition: border-color 0.4s var(--ease), box-shadow 0.4s var(--ease);
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 
 .card-link:hover .card-visual {
@@ -1364,6 +1369,21 @@ main > section {
   inset: 0;
   pointer-events: none;
   background: linear-gradient(180deg, rgba(5, 5, 7, 0.05) 40%, rgba(5, 5, 7, 0.72) 100%);
+}
+
+.card-visual::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(circle 140px at var(--mx, 50%) var(--my, 50%), rgba(236, 238, 246, 0.2), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.card-link:hover .card-visual::before {
+  opacity: 1;
 }
 
 .card-visual--placeholder {
@@ -1425,11 +1445,12 @@ main > section {
   font-size: clamp(1.6rem, 3vw, 2.3rem);
   line-height: 1;
   letter-spacing: -0.02em;
-  transition: color 0.3s ease;
+  transition: color 0.2s ease, transform 0.2s var(--ease-out);
 }
 
 .card-link:hover .card-title {
   color: var(--violet);
+  transform: translateY(-3px);
 }
 
 .card-desc {
@@ -1443,6 +1464,11 @@ main > section {
   margin-top: 4px;
   color: var(--ink-dim);
   font-size: 0.54rem;
+  transition: transform 0.2s var(--ease-out);
+}
+
+.card-link:hover .card-stack {
+  transform: translateY(-2px);
 }
 
 /* ---------------------------------------------------------
@@ -4011,4 +4037,11 @@ html::after {
 }
 .site-nav, .system-panel, .hero-panel, .stack-panel, .neural-panel {
   scrollbar-width: none;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .card-link, .card-link:active { transform: none; transition: opacity 0.2s ease; }
+  .card-link:hover .card-title, .card-link:hover .card-stack { transform: none; }
+  .card-visual::before { display: none; }
 }

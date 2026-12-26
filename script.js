@@ -374,6 +374,10 @@
         element.style.setProperty("--ry", (x * max).toFixed(2) + "deg");
         element.style.setProperty("--rx", (-y * max).toFixed(2) + "deg");
         element.style.setProperty("--tz", "12px");
+        const mx = ((event.clientX - rect.left) / rect.width * 100).toFixed(1);
+        const my = ((event.clientY - rect.top) / rect.height * 100).toFixed(1);
+        element.style.setProperty("--mx", mx + "%");
+        element.style.setProperty("--my", my + "%");
       });
 
       element.addEventListener("pointerleave", () => {
@@ -492,7 +496,7 @@
 
 /* Defer the 3D layer so Three.js does not block initial load. */
 setTimeout(() => {
-  import('./scene.js?v=20261226nn').catch(() => {});
+  import('./scene.js?v=20261226oo').catch(() => {});
 }, 3500);
 
 window.snowLevel = 0;

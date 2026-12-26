@@ -2804,17 +2804,29 @@ function mountWinter(container) {
   fogPlane.position.y = -0.35;
   group.add(fogPlane);
 
-  // centre and scale
+  // centre the cluster
   const box = new THREE.Box3().setFromObject(group);
   const size3 = new THREE.Vector3();
   box.getSize(size3);
   const center = new THREE.Vector3();
   box.getCenter(center);
   group.position.sub(center);
-  const targetH = 2.4;
-  const scale = size3.y > 0 ? targetH / size3.y : 1;
-  group.scale.setScalar(scale);
-  group.position.multiplyScalar(scale);
+
+  // fit camera to the object: ~62% fill, handle portrait by shorter axis
+  const fitCamera = () => {
+    const b = new THREE.Box3().setFromObject(group);
+    const sz = b.getSize(new THREE.Vector3());
+    const ct = b.getCenter(new THREE.Vector3());
+    const fov = camera.fov * (Math.PI / 180);
+    const aspect = (container.clientWidth || 1) / (container.clientHeight || 1);
+    const fitH = sz.y / (2 * Math.tan(fov / 2));
+    const fitW = sz.x / (2 * Math.tan(fov / 2) * aspect);
+    const dist = Math.max(fitH, fitW) / 0.62;
+    camera.aspect = aspect;
+    camera.position.set(ct.x, ct.y + sz.y * 0.05, ct.z + dist);
+    camera.lookAt(ct);
+    camera.updateProjectionMatrix();
+  };
 
   // drifting snow particles (added after scaling)
   const snowCount = isMobileWidth() ? 120 : 280;
@@ -2828,7 +2840,7 @@ function mountWinter(container) {
     snowVel[i] = 0.004 + Math.random() * 0.006;
   }
   snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPos, 3));
-  const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ map: getGlowTexture(), color: 0xffffff, size: 0.01, transparent: true, opacity: 0.2, alphaTest: 0.01, sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ map: getGlowTexture(), color: 0xffffff, size: 0.005, transparent: true, opacity: 0.1, alphaTest: 0.01, sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   group.add(snow);
 
   // dust starfield
@@ -2841,7 +2853,7 @@ function mountWinter(container) {
     dustPos[i*3+2] = (Math.random() - 0.5) * 16;
   }
   dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
-  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: getGlowTexture(), color: 0xc8d4ff, size: 0.01, transparent: true, opacity: 0.2, alphaTest: 0.01, sizeAttenuation: true, depthWrite: false }));
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: getGlowTexture(), color: 0xc8d4ff, size: 0.005, transparent: true, opacity: 0.1, alphaTest: 0.01, sizeAttenuation: true, depthWrite: false }));
   scene.add(dust);
 
   // interaction
@@ -2867,9 +2879,8 @@ function mountWinter(container) {
   const resize = () => {
     const w = container.clientWidth || 1;
     const h = container.clientHeight || 1;
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
+    fitCamera();
   };
   resize();
   window.addEventListener("resize", resize);
