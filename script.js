@@ -1,4 +1,4 @@
-/* Anur Krvavac — portfolio interactions */
+/* Anur Krvavac, portfolio interactions */
 (function () {
   "use strict";
 
@@ -404,19 +404,19 @@
       termOut("  exit  -- close terminal");
     },
     about: () => {
-      termOut("Anur Krvavac — Software Engineer & Security");
+      termOut("Anur Krvavac, Software Engineer & Security");
       termOut("Full-stack developer and student");
       termOut("Focus: products, TypeScript / Python, offensive security");
     },
     work: () => {
       termOut("Current projects:");
-      termOut("  Zero Ascent — Godot 4 C# game");
-      termOut("  AETHER — atmospheric simulation");
-      termOut("  ZERO DESK — developer command center");
-      termOut("  Map Engine — interactive mapping with Cesium");
-      termOut("  Nasilje nije šala — anti-bullying platform");
-      termOut("  Lumify — self-hosted media player");
-      termOut("  CRM — Flask · Python CRM");
+      termOut("  Zero Ascent, Godot 4 C# game");
+      termOut("  AETHER, atmospheric simulation");
+      termOut("  ZERO DESK, developer command center");
+      termOut("  Map Engine, interactive mapping with Cesium");
+      termOut("  Nasilje nije šala, anti-bullying platform");
+      termOut("  Lumify, self-hosted media player");
+      termOut("  CRM, Flask · Python CRM");
     },
     stack: () => {
       termOut("Languages: Python · TypeScript · JavaScript");
@@ -493,7 +493,7 @@
 
 /* Defer the 3D layer so Three.js does not block initial load. */
 setTimeout(() => {
-  import('./scene.js?v=20261226tt').catch(() => {});
+  import('./scene.js?v=20261226uu').catch(() => {});
 }, 3500);
 
 window.snowLevel = 0;

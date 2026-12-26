@@ -1,4 +1,4 @@
-/* Anur Krvavac — 3D layer (Three.js, vendored locally) */
+/* Anur Krvavac, 3D layer (Three.js, vendored locally) */
 import * as THREE from "./assets/vendor/three.module.js";
 
 const VIOLET = 0x7b6bff;
@@ -493,8 +493,7 @@ function mount(container, variant) {
     group.position.y = Math.sin(time * 0.7 * pace) * (variant === "band" ? 0.05 : 0.07);
 
     if (variant === "hero" && !reduceMotion) {
-      const depth = Math.min(1, window.scrollY / (window.innerHeight || 1));
-      camera.position.z = heroDistance + depth * 1.5;
+      camera.position.z = heroDistance;
       camera.position.x = pointer.x * 0.18;
       camera.position.y = -pointer.y * 0.14;
     }
@@ -558,23 +557,23 @@ const STACK = [
   { name: "Python", cat: "language", desc: "The language behind most of my back-ends, scripts and small tools." },
   { name: "JavaScript", cat: "language", desc: "Interfaces, interactions, and the browser side of every project." },
   { name: "TypeScript", cat: "language", desc: "Types on the front-end, mostly through Next.js projects." },
-  { name: "Next.js", cat: "frontend", desc: "The framework under Star.study — routing, rendering and the interface." },
+  { name: "Next.js", cat: "frontend", desc: "The framework under Star.study, routing, rendering and the interface." },
   { name: "HTML", cat: "frontend", desc: "Structure first. The layer everything else is built on." },
-  { name: "CSS", cat: "frontend", desc: "Layout, motion and the visual system — including this site." },
+  { name: "CSS", cat: "frontend", desc: "Layout, motion and the visual system, including this site." },
   { name: "Three.js", cat: "frontend", desc: "WebGL scenes and interactions: the objects on this page." },
   { name: "Flask", cat: "backend", desc: "Python back-ends for Lumify, the CRM and smaller services." },
   { name: "Cloudflare Workers", cat: "backend", desc: "Small edge back-ends when a full server is more than the job needs." },
-  { name: "SQLite", cat: "data", desc: "The database in most of my self-hosted projects — small, fast, local." },
+  { name: "SQLite", cat: "data", desc: "The database in most of my self-hosted projects, small, fast, local." },
   { name: "Linux", cat: "systems", desc: "My daily environment, and the thing I keep learning underneath." },
   { name: "Bash", cat: "systems", desc: "Automation, setup scripts and the glue between tools." },
   { name: "Git", cat: "systems", desc: "Version control for everything, from experiments to shipped work." },
   { name: "Docker", cat: "systems", desc: "Packaging services so they run the same way everywhere." },
-  { name: "Networking", cat: "security", desc: "Protocols, packet flow and topology — the ground security sits on." },
+  { name: "Networking", cat: "security", desc: "Protocols, packet flow and topology, the ground security sits on." },
   { name: "Pentesting labs", cat: "security", desc: "Offensive practice: web exploitation, enumeration, privilege escalation." },
   { name: "Reverse engineering", cat: "systems", desc: "Taking software apart to understand how it really works." },
   { name: "Operating systems", cat: "systems", desc: "Processes, memory and the boundary between software and hardware." },
   { name: "TryHackMe", cat: "security", desc: "Guided rooms and labs that keep the security side sharp." },
-  { name: "Hack The Box", cat: "security", desc: "Harder, less guided machines — enumeration and exploitation." },
+  { name: "Hack The Box", cat: "security", desc: "Harder, less guided machines, enumeration and exploitation." },
   { name: "Figma", cat: "craft", desc: "Where interfaces start, before any of the code exists." },
   { name: "Rust", cat: "language", desc: "Systems-level work and performance-critical code." },
   { name: "C", cat: "language", desc: "Low-level programming and understanding how machines really run." },
@@ -835,7 +834,7 @@ function mountStack(container, ui) {
     ui.cat.textContent = "Stack / " + STACK.length + " nodes";
     ui.name.textContent = "The ecosystem";
     ui.desc.textContent =
-      "Everything I use sits in one connected graph — drag the field, hover a node, and you'll see what it is and where it fits.";
+      "Everything I use sits in one connected graph, drag the field, hover a node, and you'll see what it is and where it fits.";
     ui.tags.innerHTML = "<li>Drag</li><li>Hover</li><li>Read</li>";
   };
 
@@ -1217,7 +1216,7 @@ function mountSculpture(container) {
     window.addEventListener("resize", resize);
   }
 
-  /* Map the pointer onto the z = 0 plane in the cloud's local space —
+  /* Map the pointer onto the z = 0 plane in the cloud's local space,
      so the repulsion keeps following the cursor after the cloud is spun */
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2(0, 0);
@@ -1888,8 +1887,6 @@ function mountField(container) {
   const clock = new THREE.Clock();
   let frameId = 0;
   let lastTime = 0;
-  let lastScroll = window.scrollY;
-  let impulse = 0;
 
   const animate = () => {
     frameId = window.requestAnimationFrame(animate);
@@ -1899,26 +1896,19 @@ function mountField(container) {
     const delta = Math.min(0.05, Math.max(0, time - lastTime));
     lastTime = time;
 
-    /* Scroll position dollies the field; fast scrolls add a little inertia */
-    const maxScroll = Math.max(1, document.body.scrollHeight - window.innerHeight);
-    const progress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-    const jump = window.scrollY - lastScroll;
-    lastScroll = window.scrollY;
-    impulse += Math.max(-1.6, Math.min(1.6, jump * 0.0016));
-    impulse *= 0.93;
-
+    /* Keep the field stable while scrolling: no scroll-based dolly or inertia */
     const follow = reduceMotion ? 0 : 1;
     pointer.x += (pointer.targetX * follow - pointer.x) * 0.04;
     pointer.y += (pointer.targetY * follow - pointer.y) * 0.04;
 
     camera.position.x = pointer.x * 0.8;
     camera.position.y = -pointer.y * 0.5;
-    camera.position.z = baseZ - progress * 2.4;
+    camera.position.z = baseZ;
     camera.lookAt(0, 0, -2);
 
-    group.rotation.y = time * 0.014 * pace + progress * 0.7 + impulse * 0.5;
+    group.rotation.y = time * 0.014 * pace;
     group.rotation.x =
-      Math.sin(time * 0.05 * pace) * 0.05 + pointer.y * 0.06 - impulse * 0.1;
+      Math.sin(time * 0.05 * pace) * 0.05 + pointer.y * 0.06;
 
     /* Near motes slowly climb, wrapping back to the bottom */
     const positions = near.positions;
@@ -1981,11 +1971,11 @@ const SYSTEM = [
     kicker: "Destination 01 · Projects",
     desc: "Nine real builds: a mapping app, a study platform, an anti-bullying site, a media player, a CRM and more.",
     items: [
-      "Map Engine — Cesium · geospatial",
-      "Star.buddy — Next.js · TypeScript",
-      "Nasilje nije šala — HTML · CSS · JS",
-      "Lumify — Flask · Vanilla JS",
-      "CRM — Flask · Python"
+      "Map Engine, Cesium · geospatial",
+      "Star.buddy, Next.js · TypeScript",
+      "Nasilje nije šala, HTML · CSS · JS",
+      "Lumify, Flask · Vanilla JS",
+      "CRM, Flask · Python"
     ],
     link: "#work",
     cta: "See the work"
@@ -2000,7 +1990,7 @@ const SYSTEM = [
     phase: 1.8,
     moons: 1,
     kicker: "Destination 03 · Skills",
-    desc: "The stack as one connected graph — languages, frontend, backend, data, systems and security.",
+    desc: "The stack as one connected graph, languages, frontend, backend, data, systems and security.",
     items: [
       "Python · Flask · SQLite",
       "JavaScript · TypeScript · Next.js",
@@ -2024,8 +2014,8 @@ const SYSTEM = [
     kicker: "Destination 05 · Security",
     desc: "Offensive labs and the layer underneath: web exploitation, networking and privilege escalation.",
     items: [
-      "TryHackMe — /p/Zeroi",
-      "Hack The Box — profile",
+      "TryHackMe, /p/Zeroi",
+      "Hack The Box, profile",
       "Networking & packet flow",
       "Reverse engineering"
     ],
@@ -2042,7 +2032,7 @@ const SYSTEM = [
     phase: 4.4,
     moons: 1,
     kicker: "Destination 07 · About",
-    desc: "Student developer across product and security — the interface, the type and the Flask or Next.js underneath.",
+    desc: "Student developer across product and security, the interface, the type and the Flask or Next.js underneath.",
     items: ["Full-stack developer", "Student", "Python · TypeScript · Rust", "AI · Security · Full-stack"],
     link: "#about",
     cta: "About me"
@@ -2056,8 +2046,8 @@ const SYSTEM = [
     speed: 0.055,
     phase: 5.5,
     kicker: "Destination 08 · Contact",
-    desc: "Open for 2026 — a project, a half-idea, or a site that needs rebuilding.",
-    items: ["krvavacanur@gmail.com", "GitHub — @IlZerolI", "Instagram — @anur_kc"],
+    desc: "Open for 2026, a project, a half-idea, or a site that needs rebuilding.",
+    items: ["krvavacanur@gmail.com", "GitHub, @IlZerolI", "Instagram, @anur_kc"],
     link: "#contact",
     cta: "Contact"
   },
@@ -2072,7 +2062,7 @@ const SYSTEM = [
     ring: true,
     moons: 1,
     kicker: "Destination 02 · Map Engine",
-    desc: "An interactive mapping app built with Cesium — geospatial visualization, search, clustering and camera controls.",
+    desc: "An interactive mapping app built with Cesium, geospatial visualization, search, clustering and camera controls.",
     items: ["Cesium", "Geospatial", "Search", "Clustering"],
     link: "#work",
     cta: "See it in the work"
@@ -2086,7 +2076,7 @@ const SYSTEM = [
     speed: 0.12,
     phase: 2.9,
     kicker: "Destination 04 · Design",
-    desc: "Product and interface design — design systems, prototypes, type and layout.",
+    desc: "Product and interface design, design systems, prototypes, type and layout.",
     items: ["Product & interface design", "Design systems", "Prototyping", "Type & layout"],
     link: "#about",
     cta: "What I do"
@@ -2101,8 +2091,8 @@ const SYSTEM = [
     phase: 4.3,
     moons: 1,
     kicker: "Destination 06 · Labs",
-    desc: "Offensive practice on TryHackMe and Hack The Box — web exploitation, enumeration and privilege escalation.",
-    items: ["TryHackMe — /p/Zeroi", "Hack The Box — profile", "Web exploitation", "Privilege escalation"],
+    desc: "Offensive practice on TryHackMe and Hack The Box, web exploitation, enumeration and privilege escalation.",
+    items: ["TryHackMe, /p/Zeroi", "Hack The Box, profile", "Web exploitation", "Privilege escalation"],
     link: "#security",
     cta: "Security section"
   }
@@ -2151,10 +2141,10 @@ function setupSystem(ui) {
   const reset = () => {
     focusedIndex = -1;
 
-    ui.kicker.textContent = "System / 8 destinations";
-    ui.name.textContent = "Choose a destination";
+    ui.kicker.textContent = "Jump to";
+    ui.name.textContent = "Pick a section";
     ui.desc.textContent =
-      "Eight worlds, one site — fly to a planet, or use the list, to see what's there.";
+      "Fly to a planet to open that section.";
     ui.items.innerHTML = "";
     ui.link.hidden = true;
     ui.reset.hidden = true;
@@ -2544,7 +2534,7 @@ function setupSystem(ui) {
       drag.rotX = Math.max(-0.5, Math.min(0.5, drag.rotX + drag.velocityX));
     }
 
-    // gentle gravitational pull toward mouse — feels weighty, not jittery
+    // gentle gravitational pull toward mouse, feels weighty, not jittery
     const G = 0.03;
     const dx = (pointer.x - 80) * G;
     const dy = (pointer.y - 80) * G;
