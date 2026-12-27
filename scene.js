@@ -313,6 +313,7 @@ function mount(container, variant) {
   let shell = null;
 
   if (variant === "hero") {
+    group.position.x = 0.65;
     const geometry = new THREE.IcosahedronGeometry(1.55, 1);
     group.add(new THREE.Mesh(geometry, metalMaterial()));
     group.add(wireframeOf(geometry, 0.34, BLUE));
