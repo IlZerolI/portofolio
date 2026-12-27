@@ -345,9 +345,6 @@ function mount(container, variant) {
     orbitRings.add(ring(1.98, PALE, 0.09, 0.34, -1.12));
     group.add(orbitRings);
 
-    const glow = glowSprite(VIOLET, 5.8, 0.2);
-    glow.position.set(0.3, -0.2, -1.4);
-    scene.add(glow);
 
 
 
