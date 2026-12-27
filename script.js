@@ -362,7 +362,8 @@
   ------------------------------------------------------- */
   if (finePointer && !reduceMotion) {
     document.querySelectorAll("[data-tilt]").forEach((element) => {
-      const max = element.classList.contains("feature-visual") ? 2 : 0;
+      const isFeature = element.classList.contains("feature-visual");
+      const max = isFeature ? 3.2 : 4.2;
 
       element.addEventListener("pointermove", (event) => {
         const rect = element.getBoundingClientRect();
@@ -370,7 +371,7 @@
         const y = (event.clientY - rect.top) / rect.height - 0.5;
         element.style.setProperty("--ry", (x * max).toFixed(2) + "deg");
         element.style.setProperty("--rx", (-y * max).toFixed(2) + "deg");
-        element.style.setProperty("--tz", "12px");
+        element.style.setProperty("--tz", isFeature ? "10px" : "6px");
         const mx = ((event.clientX - rect.left) / rect.width * 100).toFixed(1);
         const my = ((event.clientY - rect.top) / rect.height * 100).toFixed(1);
         element.style.setProperty("--mx", mx + "%");
@@ -493,7 +494,7 @@
 
 /* Defer the 3D layer so Three.js does not block initial load. */
 setTimeout(() => {
-  import('./scene.js?v=20261227sun').catch((e) => console.error('3D layer failed', e));
+  import('./scene.js?v=20261228winter').catch((e) => console.error('3D layer failed', e));
 }, 3500);
 
 window.snowLevel = 0;
@@ -626,6 +627,14 @@ window.snowLevel = 0;
   document.body.appendChild(stage);
 
   const parts = [];
+
+  /* Rolling a ball adds snow to the page accumulation */
+  const addSnow = (amount) => {
+    const next = Math.min(1, (window.snowLevel || 0) + amount);
+    window.snowLevel = next;
+    document.documentElement.style.setProperty("--snow-level", next.toFixed(3));
+    window.dispatchEvent(new CustomEvent("snowlevel", { detail: next }));
+  };
 
   let ball = null; // current held ball
   let dragging = false;
@@ -787,6 +796,7 @@ window.snowLevel = 0;
       const px = x, py = y, ps = size;
       ball.remove();
       ball = null;
+      addSnow(0.04 + ps / 900);
       makePart(px, py, ps);
       if (parts.length >= 3) finishSnowman();
     } else {
@@ -834,7 +844,7 @@ window.snowLevel = 0;
   // grow over time
   const timer = setInterval(() => {
     if (document.hidden) return;
-    level = Math.min(MAX, level + GROW_STEP);
+    level = Math.min(MAX, Math.max(level, window.snowLevel || 0) + GROW_STEP);
     apply(level);
     try { localStorage.setItem(KEY, String(level)); } catch (e) {}
   }, GROW_INTERVAL);

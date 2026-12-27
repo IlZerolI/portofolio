@@ -46,6 +46,12 @@ window.addEventListener(
   },
   { passive: true }
 );
+window.addEventListener("pointerout", (event) => {
+  if (!event.relatedTarget) {
+    pointer.targetX = 0;
+    pointer.targetY = 0;
+  }
+});
 
 /* Soft additive glow, drawn once */
 let glowTexture = null;
@@ -79,7 +85,6 @@ function getGlowTexture() {
 
 /* Cool studio gradient as an environment map so chrome has something to reflect */
 function buildEnvironment(renderer) {
-  if (isMobileWidth()) return null;
   const canvas = document.createElement("canvas");
   canvas.width = 128;
   canvas.height = 64;
@@ -159,6 +164,7 @@ function makeRenderer(container, pixelCap) {
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Math.min(pixelCap || 1.5, 1.5)));
   renderer.setClearAlpha(0);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.3;
   container.appendChild(renderer.domElement);
@@ -1393,17 +1399,20 @@ function mountNeural(container) {
     const step = layer.count > 1 ? span / (layer.count - 1) : 0;
 
     for (let i = 0; i < layer.count; i += 1) {
+      const anchor = new THREE.Vector3(
+        layer.x + (Math.random() - 0.5) * 0.1,
+        span / 2 - i * step + (Math.random() - 0.5) * 0.06,
+        (Math.random() - 0.5) * 0.55
+      );
       nodes.push({
         layer: layerIndex,
         hex: layer.hex,
         radius: layer.radius,
         pulse: Math.random() * Math.PI * 2,
+        phase: Math.random() * Math.PI * 2,
         active: 0,
-        pos: new THREE.Vector3(
-          layer.x + (Math.random() - 0.5) * 0.1,
-          span / 2 - i * step + (Math.random() - 0.5) * 0.06,
-          (Math.random() - 0.5) * 0.55
-        )
+        basePos: anchor,
+        pos: anchor.clone()
       });
     }
   });
@@ -1579,6 +1588,23 @@ function mountNeural(container) {
   };
 
   const draw = (time, delta) => {
+    /* Slow morph: nodes breathe around their anchors; wires follow */
+    const morph = time * 0.32;
+    nodes.forEach((node) => {
+      node.pos.x = node.basePos.x + Math.sin(morph + node.phase) * 0.06;
+      node.pos.y = node.basePos.y + Math.cos(morph * 0.8 + node.phase) * 0.075;
+      node.pos.z = node.basePos.z + Math.sin(morph * 0.6 + node.phase * 1.4) * 0.1;
+    });
+    edges.forEach(([a, b], i) => {
+      wirePositions[i * 6] = a.pos.x;
+      wirePositions[i * 6 + 1] = a.pos.y;
+      wirePositions[i * 6 + 2] = a.pos.z;
+      wirePositions[i * 6 + 3] = b.pos.x;
+      wirePositions[i * 6 + 4] = b.pos.y;
+      wirePositions[i * 6 + 5] = b.pos.z;
+    });
+    wireGeometry.attributes.position.needsUpdate = true;
+
     nodes.forEach((node, i) => placeNode(node, i, delta * 60));
     nodeMesh.instanceMatrix.needsUpdate = true;
 
@@ -1962,7 +1988,7 @@ const SYSTEM = [
     radius: 0.42,
     orbit: 2.1,
     speed: 0.18,
-    phase: 3.0,
+    phase: 4.5,
     kicker: "Destination 01 · Projects",
     desc: "Nine real builds: a mapping app, a study platform, an anti-bullying site, a media player, a CRM and more.",
     items: [
@@ -2003,7 +2029,7 @@ const SYSTEM = [
     radius: 0.36,
     orbit: 3.92,
     speed: 0.10,
-    phase: 3.1,
+    phase: 4.4,
     ring: true,
     moons: 2,
     kicker: "Destination 05 · Security",
@@ -2069,7 +2095,7 @@ const SYSTEM = [
     radius: 0.32,
     orbit: 3.5,
     speed: 0.12,
-    phase: 2.9,
+    phase: 4.6,
     kicker: "Destination 04 · Design",
     desc: "Product and interface design, design systems, prototypes, type and layout.",
     items: ["Product & interface design", "Design systems", "Prototyping", "Type & layout"],
@@ -2097,6 +2123,7 @@ function setupSystem(ui) {
   if (!ui || !ui.stage || !ui.host || !ui.panel) return;
 
   let focusedIndex = -1;
+  let pendingScrollEl = null;
 
   const selectById = (id) => {
     const index = SYSTEM.findIndex((item) => item.id === id);
@@ -2125,16 +2152,22 @@ function setupSystem(ui) {
 
     const target = document.querySelector(item.link);
     if (target) {
-      try {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
-      } catch (error) {
-        /* smooth scroll not supported */
+      if (reduceMotion) {
+        try {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (error) {
+          /* smooth scroll not supported */
+        }
+      } else {
+        /* Fly to the planet first, open the section when the flight lands. */
+        pendingScrollEl = target;
       }
     }
   };
 
   const reset = () => {
     focusedIndex = -1;
+    pendingScrollEl = null;
 
     ui.kicker.textContent = "Jump to";
     ui.name.textContent = "Pick a section";
@@ -2181,15 +2214,17 @@ function setupSystem(ui) {
   }
 
   const scene = new THREE.Scene();
+  scene.environment = buildEnvironment(renderer);
   const camera = new THREE.PerspectiveCamera(cameraFov, 1, 0.1, 140);
-  camera.position.set(0, cameraY, cameraZ);
+  camera.position.set(0, mobile ? 6.5 : 4.2, mobile ? 7.5 : 13.4);
 
   const system = new THREE.Group();
   system.frustumCulled = false;
-  system.position.x = 2.0;
-  system.position.y = 1.5;
+  system.position.x = 2.5;
+  system.position.y = 0.37;
   system.rotation.x = mobile ? 0.55 : 0.1;
   if (mobile) system.scale.setScalar(orbitScale);
+  else system.scale.setScalar(0.82);
   scene.add(system);
 
   const sunGlow = glowSprite(0xe8dcc4, 2.1, 0.4);
@@ -2203,8 +2238,8 @@ function setupSystem(ui) {
     const ctx = c.getContext('2d');
     const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
     g.addColorStop(0, 'rgba(255,255,255,1)');
-    g.addColorStop(0.3, 'rgba(245,236,214,1)');
-    g.addColorStop(0.62, 'rgba(232,220,196,1)');
+    g.addColorStop(0.42, 'rgba(255,248,232,1)');
+    g.addColorStop(0.7, 'rgba(232,220,196,1)');
     g.addColorStop(1, 'rgba(232,220,196,0)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, 128, 128);
@@ -2212,28 +2247,133 @@ function setupSystem(ui) {
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
   })();
-  const sun = new THREE.Sprite(
-    new THREE.SpriteMaterial({
+  const sun = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.66, 0.66),
+    new THREE.MeshBasicMaterial({
       map: sunTex,
       transparent: true,
       depthWrite: false,
+      blending: THREE.AdditiveBlending,
       toneMapped: false
     })
   );
-  sun.scale.setScalar(0.7);
+  sun.position.set(2.5, 0.37, 0);
   sun.frustumCulled = false;
-  system.add(sun);
+  scene.add(sun);
 
 
   scene.add(new THREE.AmbientLight(0x8d98a6, 1.1));
 
   const sunLight = new THREE.PointLight(0xe8dcc4, 120, 40, 2);
-  sunLight.position.set(2.0, 1.5, 0);
+  sunLight.position.set(2.5, 0.37, 0);
   scene.add(sunLight);
 
   const rimLight = new THREE.PointLight(VIOLET, 60, 30, 2);
   rimLight.position.set(-6, 5, 7);
   scene.add(rimLight);
+
+  /* Three star layers at different depths: camera drift gives real parallax */
+  const starLayer = (count, zFar, zNear, size, opacity, color) => {
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i += 1) {
+      positions[i * 3] = -20 + Math.random() * 48;
+      positions[i * 3 + 1] = -10 + Math.random() * 24;
+      positions[i * 3 + 2] = zFar + Math.random() * (zNear - zFar);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const pts = new THREE.Points(
+      geo,
+      new THREE.PointsMaterial({
+        map: getGlowTexture(),
+        color,
+        size,
+        transparent: true,
+        opacity,
+        alphaTest: 0.01,
+        sizeAttenuation: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      })
+    );
+    pts.frustumCulled = false;
+    scene.add(pts);
+    return pts;
+  };
+  const starFar = starLayer(detail(340), -34, -19, 0.085, 0.5, 0xcfe0ee);
+  const starMid = starLayer(detail(170), -19, -10, 0.1, 0.42, 0x9db7d6);
+  const starNear = starLayer(detail(56), -10, -3, 0.14, 0.26, 0x8d98a6);
+
+  /* GPU snow in the hero: falling flakes with wind and a soft push from the cursor */
+  let snowField = null;
+  let snowUniforms = null;
+  if (!reduceMotion) {
+    const snowCount = mobile ? 90 : (lowPower ? 120 : 220);
+    const seeds = new Float32Array(snowCount * 3);
+    const flakeSpeeds = new Float32Array(snowCount);
+    const flakeSizes = new Float32Array(snowCount);
+    for (let i = 0; i < snowCount; i += 1) {
+      seeds[i * 3] = Math.random();
+      seeds[i * 3 + 1] = Math.random();
+      seeds[i * 3 + 2] = Math.random();
+      flakeSpeeds[i] = 0.5 + Math.random() * 0.9;
+      flakeSizes[i] = 1.4 + Math.random() * 2.2;
+    }
+    const snowGeo = new THREE.BufferGeometry();
+    snowGeo.setAttribute("position", new THREE.BufferAttribute(seeds, 3));
+    snowGeo.setAttribute("aSpeed", new THREE.BufferAttribute(flakeSpeeds, 1));
+    snowGeo.setAttribute("aSize", new THREE.BufferAttribute(flakeSizes, 1));
+    snowUniforms = {
+      uTime: { value: 0 },
+      uPixelRatio: { value: renderer.getPixelRatio() },
+      uCursor: { value: new THREE.Vector3(2, 0, 0) }
+    };
+    const snowMat = new THREE.ShaderMaterial({
+      uniforms: snowUniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `
+        attribute float aSpeed;
+        attribute float aSize;
+        uniform float uTime;
+        uniform float uPixelRatio;
+        uniform vec3 uCursor;
+        varying float vAlpha;
+        void main() {
+          float seed = position.x * 31.7 + position.y * 17.3 + position.z * 13.1;
+          vec3 p;
+          p.x = mix(-6.5, 21.0, position.x);
+          p.z = mix(-6.0, 8.0, position.z);
+          float fall = fract(position.y - uTime * (0.035 + aSpeed * 0.03));
+          p.y = mix(9.5, -5.5, fall);
+          p.x += sin(uTime * 0.32 + seed) * 0.5 + sin(seed * 0.7 + uTime * 0.11) * 0.5;
+          p.z += cos(uTime * 0.24 + seed * 1.3) * 0.35;
+          vec2 d = p.xy - uCursor.xy;
+          float dist = length(d) + 0.0001;
+          float push = smoothstep(2.4, 0.15, dist);
+          p.xy += (d / dist) * push * 0.95;
+          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = aSize * uPixelRatio * (24.0 / max(0.1, -mv.z));
+          vAlpha = smoothstep(0.0, 0.08, fall) * (1.0 - smoothstep(0.88, 1.0, fall));
+          vAlpha *= 0.55 + 0.45 * push;
+        }
+      `,
+      fragmentShader: `
+        varying float vAlpha;
+        void main() {
+          float d = length(gl_PointCoord - vec2(0.5));
+          if (d > 0.5) discard;
+          float a = smoothstep(0.5, 0.06, d);
+          gl_FragColor = vec4(vec3(0.84, 0.91, 0.97), a * vAlpha * 0.5);
+        }
+      `
+    });
+    snowField = new THREE.Points(snowGeo, snowMat);
+    snowField.frustumCulled = false;
+    scene.add(snowField);
+  }
 
   const entries = [];
   const hitTargets = [];
@@ -2377,7 +2517,7 @@ function setupSystem(ui) {
   for (let i = 0; i < beltCount; i += 1) {
     rocks.push({
       angle: Math.random() * Math.PI * 2,
-      radius: 6.0 + Math.random() * 0.3,
+      radius: 5.35 + Math.random() * 0.25,
       y: (Math.random() - 0.5) * 0.12,
       scale: 0.35 + Math.random() * 0.55,
       speed: 0.012 + Math.random() * 0.02,
@@ -2532,7 +2672,7 @@ function setupSystem(ui) {
   let focusBlend = 0;
   let lastFocused = -1;
   let camAnimStart = -1;
-  const camAnimDuration = 0.75;
+  const camAnimDuration = 0.55;
   const camFromPos = new THREE.Vector3();
   const camFromLook = new THREE.Vector3();
   const camToPos = new THREE.Vector3();
@@ -2547,8 +2687,8 @@ function setupSystem(ui) {
     lastTime = time;
 
     const follow = reduceMotion ? 0 : 1;
-    pointer.x += (pointer.targetX * follow - pointer.x) * 0.05;
-    pointer.y += (pointer.targetY * follow - pointer.y) * 0.05;
+    pointer.x += (pointer.targetX * follow - pointer.x) * 0.035;
+    pointer.y += (pointer.targetY * follow - pointer.y) * 0.035;
 
     if (!drag.active) {
       drag.velocityY *= 0.94;
@@ -2595,10 +2735,18 @@ function setupSystem(ui) {
 
     focusBlend += ((focusedIndex >= 0 ? 1 : 0) - focusBlend) * 0.06;
 
-    sun.rotation.y = time * 0.08 * pace;
-    // sun is MeshBasicMaterial, no emissive
+    // billboard the sun disc toward the camera
+    sun.quaternion.copy(camera.quaternion);
     sunGlow.material.opacity =
       (0.42 + Math.sin(time * 0.8 * pace) * 0.03) * (1 - focusBlend * 0.8);
+
+    if (snowField && snowUniforms) {
+      snowUniforms.uTime.value = time * pace;
+      snowUniforms.uCursor.value.set(pointer.x * 8.0 + 1.5, 0.8 - pointer.y * 4.6, 0);
+    }
+    starFar.rotation.z = time * 0.0018 * pace;
+    starMid.rotation.z = -time * 0.0028 * pace;
+    starNear.rotation.z = time * 0.004 * pace;
 
     rocks.forEach((rock, index) => {
       rock.angle += rock.speed * delta * pace;
@@ -2618,12 +2766,12 @@ function setupSystem(ui) {
 
     const ca = time * 0.13 * pace + 1.2;
     comet.position.set(
-      Math.cos(ca) * 7.3,
+      Math.cos(ca) * 6.1,
       Math.sin(ca * 0.8) * 1.5,
-      Math.sin(ca) * 4.5
+      Math.sin(ca) * 4.0
     );
     cometDir
-      .set(-Math.sin(ca) * 7.3, Math.cos(ca * 0.8) * 1.5 * 0.8, Math.cos(ca) * 4.5)
+      .set(-Math.sin(ca) * 6.1, Math.cos(ca * 0.8) * 1.5 * 0.8, Math.cos(ca) * 4.0)
       .normalize();
     cometTail.position.copy(cometDir).multiplyScalar(-0.8);
     cometTail.quaternion.setFromUnitVectors(cometUp, cometDir);
@@ -2642,9 +2790,9 @@ function setupSystem(ui) {
         camToLook.copy(planetPos);
       } else {
         if (mobile) {
-          camToPos.set(pointer.x * 0.4, 6.5 - pointer.y * 0.3, 7.5);
+          camToPos.set(pointer.x * 0.28, 6.5 - pointer.y * 0.22, 7.5);
         } else {
-          camToPos.set(pointer.x * 0.7, 4.2 - pointer.y * 0.6, 13.4);
+          camToPos.set(pointer.x * 0.45, 4.2 - pointer.y * 0.32, 13.4);
         }
         camToLook.copy(origin);
       }
@@ -2660,10 +2808,18 @@ function setupSystem(ui) {
       if (animT >= 1) camAnimStart = -1;
     }
 
+    if (pendingScrollEl && animT >= 1) {
+      const target = pendingScrollEl;
+      pendingScrollEl = null;
+      try {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (error) {
+        target.scrollIntoView();
+      }
+    }
+
     if (camAnimStart >= 0 || animT < 1) {
-      const eased = animT < 0.5
-        ? 2 * animT * animT
-        : 1 - Math.pow(-2 * animT + 2, 2) / 2;
+      const eased = animT * animT * (3 - 2 * animT);
       camera.position.lerpVectors(camFromPos, camToPos, eased);
       lookAt.lerpVectors(camFromLook, camToLook, eased);
       camera.lookAt(lookAt);
@@ -2678,13 +2834,13 @@ function setupSystem(ui) {
         lookAt.lerp(planetPos, 0.12);
       } else {
         if (mobile) {
-          desired.set(pointer.x * 0.4, 6.5 - pointer.y * 0.3, 7.5);
+          desired.set(pointer.x * 0.28, 6.5 - pointer.y * 0.22, 7.5);
         } else {
-          desired.set(pointer.x * 0.7, 4.2 - pointer.y * 0.6, 13.4);
+          desired.set(pointer.x * 0.45, 4.2 - pointer.y * 0.32, 13.4);
         }
         lookAt.lerp(origin, 0.08);
       }
-      camera.position.lerp(desired, 0.07);
+      camera.position.lerp(desired, 0.055);
       camera.lookAt(lookAt);
     }
 
@@ -2719,6 +2875,7 @@ function mountWinter(container) {
   if (!renderer) return;
 
   const scene = new THREE.Scene();
+  scene.environment = buildEnvironment(renderer);
   scene.fog = new THREE.FogExp2(0x0b0f14, 0.06);
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
   camera.position.set(0, 1.6, 8.0);
@@ -2737,6 +2894,37 @@ function mountWinter(container) {
   const fill = new THREE.PointLight(0xcfe0ee, 1.2, 12);
   fill.position.set(0, 1.5, 2);
   scene.add(fill);
+
+  /* Faceted ice: clearcoat + refraction on desktop, matte-sheen on phones */
+  const icePhysical = !isMobileWidth() && !lowPower;
+  const makeIce = (opts) => {
+    const base = {
+      color: opts.color,
+      emissive: opts.emissive,
+      emissiveIntensity: opts.emissiveIntensity,
+      roughness: opts.roughness,
+      metalness: opts.metalness,
+      transparent: true,
+      opacity: opts.opacity,
+      envMapIntensity: 1.5,
+      flatShading: true
+    };
+    if (icePhysical) {
+      return new THREE.MeshPhysicalMaterial(
+        Object.assign({}, base, {
+          clearcoat: 1,
+          clearcoatRoughness: 0.06,
+          transmission: opts.transmission,
+          thickness: 0.7,
+          ior: 1.31,
+          specularIntensity: 1
+        })
+      );
+    }
+    return new THREE.MeshStandardMaterial(
+      Object.assign({}, base, { opacity: Math.min(1, opts.opacity + 0.08) })
+    );
+  };
 
   // frosty pond base
   const baseMat = new THREE.MeshStandardMaterial({
@@ -2760,18 +2948,32 @@ function mountWinter(container) {
   const crystalCount = isMobileWidth() ? 8 : 14;
   const crystals = [];
   const crystalMats = [];
+  const registerCrystal = (m, driftScale) => {
+    const basePos = m.position.clone();
+    const dir = new THREE.Vector3(basePos.x, 0.35 + Math.random() * 0.35, basePos.z);
+    if (dir.lengthSq() < 0.01) dir.set(0, 1, 0);
+    dir.normalize().multiplyScalar(driftScale);
+    m.userData.basePos = basePos;
+    m.userData.baseRot = m.rotation.clone();
+    m.userData.dir = dir;
+    m.userData.hover = 0;
+    m.userData.hoverTarget = 0;
+    m.userData.wasHover = false;
+    m.userData.outer = Math.hypot(basePos.x, basePos.z) > 0.95 || basePos.y > 0.8;
+    crystals.push(m);
+  };
   for (let i = 0; i < crystalCount; i++) {
     const h = 1.2 + Math.random() * 2.4;
     const r = 0.08 + Math.random() * 0.18;
     const geo = new THREE.ConeGeometry(r, h, 5 + Math.floor(Math.random() * 3));
-    const mat = new THREE.MeshStandardMaterial({
+    const mat = makeIce({
       color: new THREE.Color().setHSL(0.52 + Math.random() * 0.04, 0.35, 0.78 + Math.random() * 0.12),
       emissive: 0x6fd6e8,
-      emissiveIntensity: 0.5 + Math.random() * 0.4,
-      roughness: 0.12,
-      metalness: 0.55,
-      transparent: true,
-      opacity: 0.82 + Math.random() * 0.15
+      emissiveIntensity: 0.34 + Math.random() * 0.22,
+      roughness: 0.08,
+      metalness: 0.18,
+      opacity: 0.86,
+      transmission: 0.45
     });
     crystalMats.push(mat);
     const m = new THREE.Mesh(geo, mat);
@@ -2782,7 +2984,7 @@ function mountWinter(container) {
     const sc = 0.7 + Math.random() * 0.6;
     m.scale.setScalar(sc);
     group.add(m);
-    crystals.push(m);
+    registerCrystal(m, 0.72);
   }
 
   // smaller secondary shards near base
@@ -2790,22 +2992,23 @@ function mountWinter(container) {
   for (let i = 0; i < shardCount; i++) {
     const h = 0.4 + Math.random() * 0.9;
     const geo = new THREE.ConeGeometry(0.05 + Math.random() * 0.08, h, 4);
-    const mat = new THREE.MeshStandardMaterial({
+    const mat = makeIce({
       color: 0xcfe0ee,
       emissive: 0xcfe0ee,
-      emissiveIntensity: 0.7,
-      roughness: 0.08,
-      metalness: 0.85,
-      transparent: true,
-      opacity: 0.7
+      emissiveIntensity: 0.4,
+      roughness: 0.06,
+      metalness: 0.3,
+      opacity: 0.8,
+      transmission: 0.5
     });
+    crystalMats.push(mat);
     const m = new THREE.Mesh(geo, mat);
     const a = Math.random() * Math.PI * 2;
     const rad = 1.0 + Math.random() * 1.6;
     m.position.set(Math.cos(a) * rad, h * 0.5 - 0.45, Math.sin(a) * rad);
     m.rotation.set((Math.random() - 0.5) * 1.0, Math.random() * Math.PI, (Math.random() - 0.5) * 1.0);
     group.add(m);
-    crystals.push(m);
+    registerCrystal(m, 0.55);
   }
 
   // cold fog near base
@@ -2871,20 +3074,45 @@ function mountWinter(container) {
 
   // interaction
   let dragging = false, lastX = 0, lastY = 0;
+  let dragRotX = 0, dragRotY = 0;
+  let spin = 0;
+  let scrollSpin = 0;
+  const hoverEnabled = window.matchMedia("(hover: hover) and (pointer: fine)").matches && !reduceMotion;
+  const hoverRay = new THREE.Raycaster();
+  const hoverNdc = new THREE.Vector2();
+
+  const setHover = (clientX, clientY) => {
+    const rect = container.getBoundingClientRect();
+    hoverNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    hoverNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    hoverRay.setFromCamera(hoverNdc, camera);
+    const hits = hoverRay.intersectObjects(crystals, false);
+    const hot = hits.length ? hits[0].object : null;
+    crystals.forEach((c) => {
+      c.userData.hoverTarget = hoverEnabled && hot === c && c.userData.outer ? 1 : 0;
+    });
+  };
+
   const onDown = (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; container.style.cursor = "grabbing"; };
   const onMove = (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - lastX;
-    const dy = e.clientY - lastY;
-    group.rotation.y += dx * 0.005;
-    group.rotation.x += dy * 0.005;
-    lastX = e.clientX; lastY = e.clientY;
+    if (dragging) {
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      dragRotY += dx * 0.005;
+      dragRotX = Math.max(-0.6, Math.min(0.6, dragRotX + dy * 0.005));
+      lastX = e.clientX; lastY = e.clientY;
+    }
+    if (hoverEnabled) setHover(e.clientX, e.clientY);
   };
   const onUp = () => { dragging = false; container.style.cursor = "grab"; };
+  container.addEventListener("pointerleave", () => {
+    crystals.forEach((c) => { c.userData.hoverTarget = 0; });
+  });
   container.style.cursor = "grab";
   container.addEventListener("pointerdown", onDown);
-  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointermove", onMove, { passive: true });
   window.addEventListener("pointerup", onUp);
+  window.addEventListener("pointercancel", onUp);
 
   const clock = new THREE.Clock();
   let frameId = 0;
@@ -2901,9 +3129,41 @@ function mountWinter(container) {
   const animate = () => {
     frameId = requestAnimationFrame(animate);
     const t = clock.getElapsedTime();
-    if (!dragging && !reduceMotion) group.rotation.y += 0.0012;
+
+    /* Slow scroll-linked turn, plus drag and a quiet idle spin */
+    if (!dragging && !reduceMotion) spin += 0.0012;
+    const scrollTarget = window.scrollY * 0.0016;
+    scrollSpin += (scrollTarget - scrollSpin) * 0.05;
+    group.rotation.y = spin + scrollSpin + dragRotY;
+    group.rotation.x = dragRotX;
+
+    /* Outer facets drift away on hover, then settle back into the cluster */
+    crystals.forEach((c, i) => {
+      const u = c.userData;
+      u.hover += ((u.hoverTarget || 0) - u.hover) * 0.075;
+      if (u.hover > 0.002) {
+        const k = u.hover;
+        c.position.set(
+          u.basePos.x + u.dir.x * k + Math.sin(t * 0.9 + i) * 0.05 * k,
+          u.basePos.y + u.dir.y * k + Math.cos(t * 0.8 + i) * 0.06 * k,
+          u.basePos.z + u.dir.z * k + Math.sin(t * 0.7 + i * 2) * 0.05 * k
+        );
+        c.rotation.set(
+          u.baseRot.x + k * u.dir.y * 1.3,
+          u.baseRot.y + k * (0.75 + i * 0.05),
+          u.baseRot.z + k * u.dir.x * 1.1
+        );
+        u.wasHover = true;
+      } else if (u.wasHover) {
+        u.hover = 0;
+        u.wasHover = false;
+        c.position.copy(u.basePos);
+        c.rotation.copy(u.baseRot);
+      }
+    });
+
     crystalMats.forEach((m, i) => {
-      m.emissiveIntensity = 0.5 + 0.25 * Math.sin(t * 1.6 + i);
+      m.emissiveIntensity = 0.3 + 0.14 * Math.sin(t * 1.6 + i);
     });
     const arr = snow.geometry.attributes.position.array;
     for (let i = 0; i < snowCount; i++) {
