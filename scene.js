@@ -313,7 +313,6 @@ function mount(container, variant) {
   let shell = null;
 
   if (variant === "hero") {
-    group.position.x = 0.65;
     const geometry = new THREE.IcosahedronGeometry(1.55, 1);
     group.add(new THREE.Mesh(geometry, metalMaterial()));
     group.add(wireframeOf(geometry, 0.34, BLUE));
@@ -2202,8 +2201,6 @@ function setupSystem(ui) {
   );
   system.add(sun);
 
-  const sunGlow = glowSprite(0xe8dcc4, 5.4, 0.5);
-  system.add(sunGlow);
 
   scene.add(new THREE.AmbientLight(0x8d98a6, 1.1));
 
@@ -2235,10 +2232,6 @@ function setupSystem(ui) {
     mesh.position.set(data.orbit, 0, 0);
     orbit.add(mesh);
 
-    const halo = glowSprite(data.color, data.radius * 5, 0.28);
-    halo.position.copy(mesh.position);
-    orbit.add(halo);
-
     if (data.ring) {
       const ring = new THREE.Mesh(
         new THREE.TorusGeometry(data.radius * 1.9, 0.012, 6, isMobileWidth() ? 60 : 110),
@@ -2250,20 +2243,6 @@ function setupSystem(ui) {
 
     let moonPivot = null;
 
-    if (data.moons) {
-      moonPivot = new THREE.Group();
-      moonPivot.rotation.x = 0.45;
-      mesh.add(moonPivot);
-
-      for (let m = 0; m < data.moons; m += 1) {
-        const moon = new THREE.Mesh(
-          new THREE.SphereGeometry(data.radius * 0.22, isMobileWidth() ? 8 : 12, isMobileWidth() ? 6 : 10),
-          new THREE.MeshStandardMaterial({ color: 0x8d98a6, roughness: 0.85, metalness: 0.2 })
-        );
-        moon.position.set(data.radius * 2.2 + m * 0.16, 0.04, 0);
-        moonPivot.add(moon);
-      }
-    }
 
     const path = new THREE.LineLoop(
       new THREE.BufferGeometry().setFromPoints(
