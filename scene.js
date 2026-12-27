@@ -351,7 +351,7 @@ function mount(container, variant) {
 
     orbiters.add(orbiter(0.4, PALE, 2.5, 0.085, false));
     orbiters.add(orbiter(2.5, VIOLET, 2.7, 0.1, true));
-    orbiters.add(orbiter(4.4, PALE, 2.3, 0.055, false));
+
 
     const stars = new THREE.Points(
       particleShell(detail(260), 6, 10),
