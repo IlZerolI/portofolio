@@ -1960,7 +1960,7 @@ const SYSTEM = [
     name: "Projects",
     color: 0x6fd6e8,
     radius: 0.42,
-    orbit: 3.0,
+    orbit: 2.1,
     speed: 0.18,
     phase: 0.6,
     kicker: "Destination 01 · Projects",
@@ -1980,7 +1980,7 @@ const SYSTEM = [
     name: "Skills",
     color: 0x6fd6e8,
     radius: 0.38,
-    orbit: 4.2,
+    orbit: 2.94,
     speed: 0.14,
     phase: 1.8,
     moons: 1,
@@ -2001,7 +2001,7 @@ const SYSTEM = [
     name: "Security",
     color: 0xe8dcc4,
     radius: 0.36,
-    orbit: 5.6,
+    orbit: 3.92,
     speed: 0.10,
     phase: 3.1,
     ring: true,
@@ -2022,7 +2022,7 @@ const SYSTEM = [
     name: "About",
     color: 0x6fd6e8,
     radius: 0.32,
-    orbit: 7.2,
+    orbit: 5.04,
     speed: 0.07,
     phase: 4.4,
     moons: 1,
@@ -2037,7 +2037,7 @@ const SYSTEM = [
     name: "Contact",
     color: 0xe8dcc4,
     radius: 0.3,
-    orbit: 8.6,
+    orbit: 6.02,
     speed: 0.055,
     phase: 5.5,
     kicker: "Destination 08 · Contact",
@@ -2051,7 +2051,7 @@ const SYSTEM = [
     name: "Map Engine",
     color: 0x6fd6e8,
     radius: 0.36,
-    orbit: 3.6,
+    orbit: 2.52,
     speed: 0.16,
     phase: 1.5,
     ring: true,
@@ -2067,7 +2067,7 @@ const SYSTEM = [
     name: "Design",
     color: 0x6fd6e8,
     radius: 0.32,
-    orbit: 5.0,
+    orbit: 3.5,
     speed: 0.12,
     phase: 2.9,
     kicker: "Destination 04 · Design",
@@ -2081,7 +2081,7 @@ const SYSTEM = [
     name: "Labs",
     color: 0xe8dcc4,
     radius: 0.3,
-    orbit: 6.4,
+    orbit: 4.48,
     speed: 0.085,
     phase: 4.3,
     moons: 1,
@@ -2186,23 +2186,20 @@ function setupSystem(ui) {
 
   const system = new THREE.Group();
   system.frustumCulled = false;
-  system.position.x = 2.0;
+  system.position.x = 4.0;
+  system.position.y = 0.5;
   system.rotation.x = mobile ? 0.55 : 0.1;
   if (mobile) system.scale.setScalar(orbitScale);
   scene.add(system);
 
-  const sunGlow = glowSprite(0xe8dcc4, 4.0, 0.5);
+  const sunGlow = glowSprite(0xe8dcc4, 6.0, 0.4);
   sunGlow.frustumCulled = false;
   system.add(sunGlow);
 
   const sun = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.6, isMobileWidth() ? 1 : 2),
-    new THREE.MeshStandardMaterial({
-      color: 0xe8dcc4,
-      emissive: 0xe8dcc4,
-      emissiveIntensity: 2.2,
-      roughness: 0.35,
-      metalness: 0.2
+    new THREE.IcosahedronGeometry(2.0, isMobileWidth() ? 1 : 2),
+    new THREE.MeshBasicMaterial({
+      color: 0xe8dcc4
     })
   );
   sun.frustumCulled = false;
@@ -2212,7 +2209,7 @@ function setupSystem(ui) {
   scene.add(new THREE.AmbientLight(0x8d98a6, 1.1));
 
   const sunLight = new THREE.PointLight(0xe8dcc4, 120, 40, 2);
-  sunLight.position.set(2.0, 0, 0);
+  sunLight.position.set(4.0, 0.5, 0);
   scene.add(sunLight);
 
   const rimLight = new THREE.PointLight(VIOLET, 60, 30, 2);
@@ -2580,9 +2577,9 @@ function setupSystem(ui) {
     focusBlend += ((focusedIndex >= 0 ? 1 : 0) - focusBlend) * 0.06;
 
     sun.rotation.y = time * 0.08 * pace;
-    sun.material.emissiveIntensity = 2.2 * (1 - focusBlend * 0.55);
+    // sun is MeshBasicMaterial, no emissive
     sunGlow.material.opacity =
-      (0.36 + Math.sin(time * 0.8 * pace) * 0.05) * (1 - focusBlend * 0.8);
+      (0.42 + Math.sin(time * 0.8 * pace) * 0.03) * (1 - focusBlend * 0.8);
 
     rocks.forEach((rock, index) => {
       rock.angle += rock.speed * delta * pace;

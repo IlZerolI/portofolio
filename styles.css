@@ -2735,6 +2735,20 @@ main > section {
 @media (max-width: 760px) {
   .site-nav {
     gap: 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    max-width: 100%;
+    flex-wrap: nowrap;
+  }
+
+  .site-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .site-nav a {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 
   .site-nav a {
@@ -4114,9 +4128,9 @@ html::after {
 /* Mobile nav: fit inside viewport, no spill. */
 @media (max-width: 760px) {
   .site-head { grid-template-columns: auto 1fr auto; gap: 8px; padding-left: 10px; padding-right: 10px; min-width: 0; }
-  .site-nav { gap: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; min-width: 0; max-width: 100%; }
+  .site-nav { gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; min-width: 0; max-width: 100%; }
   .site-nav::-webkit-scrollbar { display: none; }
-  .site-nav a { font-size: 0.6rem; letter-spacing: 0.08em; flex-shrink: 0; }
+  .site-nav a { font-size: 0.55rem; letter-spacing: 0.05em; flex-shrink: 0; }
   .nav-index { font-size: 0.42rem; opacity: 0.7; }
   .brand-text { font-size: 0.95rem; }
   .status { font-size: 0.62rem; }
