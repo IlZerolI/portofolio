@@ -2192,6 +2192,7 @@ function setupSystem(ui) {
   scene.add(system);
 
   const sunGlow = glowSprite(0xe8dcc4, 4.0, 0.5);
+  sunGlow.frustumCulled = false;
   system.add(sunGlow);
 
   const sun = new THREE.Mesh(
@@ -2204,12 +2205,14 @@ function setupSystem(ui) {
       metalness: 0.2
     })
   );
+  sun.frustumCulled = false;
   system.add(sun);
 
 
   scene.add(new THREE.AmbientLight(0x8d98a6, 1.1));
 
   const sunLight = new THREE.PointLight(0xe8dcc4, 120, 40, 2);
+  sunLight.position.set(2.0, 0, 0);
   scene.add(sunLight);
 
   const rimLight = new THREE.PointLight(VIOLET, 60, 30, 2);
@@ -2235,6 +2238,7 @@ function setupSystem(ui) {
       })
     );
     mesh.position.set(data.orbit, 0, 0);
+    mesh.frustumCulled = false;
     orbit.add(mesh);
 
     if (data.ring) {
@@ -2243,6 +2247,7 @@ function setupSystem(ui) {
         new THREE.MeshBasicMaterial({ color: data.color, transparent: true, opacity: 0.55 })
       );
       ring.rotation.x = Math.PI / 2.2;
+      ring.frustumCulled = false;
       mesh.add(ring);
     }
 
@@ -2259,6 +2264,7 @@ function setupSystem(ui) {
           new THREE.MeshStandardMaterial({ color: 0x8d98a6, roughness: 0.85, metalness: 0.2 })
         );
         moon.position.set(data.radius * 2.2 + m * 0.16, 0.04, 0);
+        moon.frustumCulled = false;
         moonPivot.add(moon);
       }
     }
@@ -2273,6 +2279,7 @@ function setupSystem(ui) {
       ),
       new THREE.LineBasicMaterial({ color: 0x8d98a6, transparent: true, opacity: 0.13 })
     );
+    path.frustumCulled = false;
     orbit.add(path);
 
     const hit = new THREE.Mesh(
