@@ -86,10 +86,10 @@ function buildEnvironment(renderer) {
 
   const context = canvas.getContext("2d");
   const gradient = context.createLinearGradient(0, 0, 0, 64);
-  gradient.addColorStop(0, "#6a6f86");
-  gradient.addColorStop(0.34, "#15151d");
-  gradient.addColorStop(0.66, "#241f4d");
-  gradient.addColorStop(1, "#7b6bff");
+  gradient.addColorStop(0, "#cfe0ee");
+  gradient.addColorStop(0.34, "#151a21");
+  gradient.addColorStop(0.66, "#1a2028");
+  gradient.addColorStop(1, "#6fd6e8");
   context.fillStyle = gradient;
   context.fillRect(0, 0, 128, 64);
 
