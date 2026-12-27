@@ -2188,7 +2188,7 @@ function setupSystem(ui) {
   system.frustumCulled = false;
   system.position.x = 2.0;
   system.rotation.x = mobile ? 0.55 : 0.1;
-  system.scale.setScalar(mobile ? orbitScale : 0.55);
+  if (mobile) system.scale.setScalar(orbitScale);
   scene.add(system);
 
   const sunGlow = glowSprite(0xe8dcc4, 4.0, 0.5);
