@@ -2185,9 +2185,13 @@ function setupSystem(ui) {
   camera.position.set(0, cameraY, cameraZ);
 
   const system = new THREE.Group();
+  system.position.x = 2.0;
   system.rotation.x = mobile ? 0.55 : 0.1;
   if (mobile) system.scale.setScalar(orbitScale);
   scene.add(system);
+
+  const sunGlow = glowSprite(0xe8dcc4, 4.0, 0.5);
+  system.add(sunGlow);
 
   const sun = new THREE.Mesh(
     new THREE.IcosahedronGeometry(0.6, isMobileWidth() ? 1 : 2),
@@ -2242,6 +2246,21 @@ function setupSystem(ui) {
     }
 
     let moonPivot = null;
+
+    if (data.moons) {
+      moonPivot = new THREE.Group();
+      moonPivot.rotation.x = 0.45;
+      mesh.add(moonPivot);
+
+      for (let m = 0; m < data.moons; m += 1) {
+        const moon = new THREE.Mesh(
+          new THREE.SphereGeometry(data.radius * 0.22, isMobileWidth() ? 8 : 12, isMobileWidth() ? 6 : 10),
+          new THREE.MeshStandardMaterial({ color: 0x8d98a6, roughness: 0.85, metalness: 0.2 })
+        );
+        moon.position.set(data.radius * 2.2 + m * 0.16, 0.04, 0);
+        moonPivot.add(moon);
+      }
+    }
 
 
     const path = new THREE.LineLoop(
