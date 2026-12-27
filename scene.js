@@ -349,8 +349,6 @@ function mount(container, variant) {
     glow.position.set(0.3, -0.2, -1.4);
     scene.add(glow);
 
-    orbiters.add(orbiter(0.4, PALE, 2.5, 0.085, false));
-    orbiters.add(orbiter(2.5, VIOLET, 2.7, 0.1, true));
 
 
     const stars = new THREE.Points(
