@@ -2186,7 +2186,7 @@ function setupSystem(ui) {
 
   const system = new THREE.Group();
   system.frustumCulled = false;
-  system.position.x = 2.0;
+  system.position.x = 0.0;
   system.rotation.x = mobile ? 0.55 : 0.1;
   if (mobile) system.scale.setScalar(orbitScale);
   scene.add(system);
@@ -2210,7 +2210,6 @@ function setupSystem(ui) {
   scene.add(new THREE.AmbientLight(0x8d98a6, 1.1));
 
   const sunLight = new THREE.PointLight(0xe8dcc4, 120, 40, 2);
-  sunLight.position.x = 2.0;
   scene.add(sunLight);
 
   const rimLight = new THREE.PointLight(VIOLET, 60, 30, 2);
