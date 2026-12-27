@@ -34,13 +34,13 @@
     const timeFormat = new Intl.DateTimeFormat("en-GB", {
       hour: "2-digit",
       minute: "2-digit",
-      timeZone: "UTC"
+      hour12: false
     });
     const tick = () => {
       clockEl.textContent = timeFormat.format(new Date());
     };
     tick();
-    window.setInterval(tick, 30000);
+    window.setInterval(tick, 1000);
   }
 
   const year = document.getElementById("year");
@@ -493,7 +493,7 @@
 
 /* Defer the 3D layer so Three.js does not block initial load. */
 setTimeout(() => {
-  import('./scene.js?v=20261227aa').catch(() => {});
+  import('./scene.js?v=20261227bb').catch(() => {});
 }, 3500);
 
 window.snowLevel = 0;

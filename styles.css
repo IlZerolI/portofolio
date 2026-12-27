@@ -2299,17 +2299,19 @@ main > section {
 }
 
 .contact-mail {
-  display: inline-block;
+  display: block;
   font-family: var(--serif);
-  font-size: clamp(1.9rem, 6.6vw, 5rem);
-  line-height: 1;
-  letter-spacing: -0.035em;
+  font-size: clamp(1.4rem, 3.6vw, 2.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   text-decoration: none;
-  padding-bottom: 0.1em;
+  padding-bottom: 0.15em;
+  margin-bottom: clamp(18px, 2.4vw, 28px);
   border-bottom: 1px solid var(--line);
   transition: color 0.3s ease, border-color 0.3s ease;
   overflow-wrap: anywhere;
-  will-change: transform;
+  word-break: break-word;
+  max-width: 100%;
 }
 
 .contact-mail:hover {
