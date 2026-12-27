@@ -2304,6 +2304,11 @@ function setupSystem(ui) {
     label.scale.set(1.5, 0.375, 1);
     orbit.add(label);
 
+    const halo = glowSprite(data.color, data.radius * 2.2, 0.22);
+    halo.position.copy(mesh.position);
+    halo.frustumCulled = false;
+    orbit.add(halo);
+
     entries.push({
       data,
       index,
@@ -2963,7 +2968,7 @@ function boot3D() {
   mount(document.getElementById("contactObject"), "contact");
 
   const mountHero3D = () => {
-    setTimeout(() => setupSystem(systemUi), 0);
+    setTimeout(() => { try { setupSystem(systemUi); } catch (e) { console.error('3D layer failed', e); } }, 0);
   };
   setTimeout(mountHero3D, 0);
 
