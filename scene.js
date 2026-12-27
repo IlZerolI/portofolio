@@ -1,9 +1,9 @@
 /* Anur Krvavac, 3D layer (Three.js, vendored locally) */
 import * as THREE from "./assets/vendor/three.module.js";
 
-const VIOLET = 0x7b6bff;
-const BLUE = 0x5b8cff;
-const PALE = 0xdfe3f2;
+const VIOLET = 0x6fd6e8;
+const BLUE = 0x6fd6e8;
+const PALE = 0x8d98a6;
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -300,7 +300,7 @@ function mount(container, variant) {
 
   const metalMaterial = () =>
     new THREE.MeshStandardMaterial({
-      color: 0x9a9eb0,
+      color: 0x8d98a6,
       metalness: 1,
       roughness: 0.16,
       flatShading: true
@@ -320,7 +320,7 @@ function mount(container, variant) {
     const inner = new THREE.Mesh(
       new THREE.IcosahedronGeometry(0.7, 0),
       new THREE.MeshStandardMaterial({
-        color: 0x0a0818,
+        color: 0x0b0f14,
         metalness: 0.7,
         roughness: 0.45,
         flatShading: true,
@@ -417,7 +417,7 @@ function mount(container, variant) {
 
   scene.add(new THREE.AmbientLight(0xffffff, 0.5));
 
-  const key = new THREE.DirectionalLight(0xf2f4ff, 3.6);
+  const key = new THREE.DirectionalLight(0xcfe0ee, 3.6);
   key.position.set(4, 5, 6);
   scene.add(key);
 
@@ -429,7 +429,7 @@ function mount(container, variant) {
   kicker.position.set(4, 3.5, -3);
   scene.add(kicker);
 
-  const back = new THREE.DirectionalLight(0x9bb0ff, 1.3);
+  const back = new THREE.DirectionalLight(0xcfe0ee, 1.3);
   back.position.set(-4, 2, -6);
   scene.add(back);
 
@@ -543,14 +543,14 @@ function mount(container, variant) {
    Stack: an interactive, connected 3D graph
 --------------------------------------------------------- */
 const CATEGORIES = {
-  language: { label: "Language", color: 0x7b6bff },
-  frontend: { label: "Frontend", color: 0x5b8cff },
-  backend: { label: "Backend", color: 0x38d6c4 },
-  data: { label: "Data", color: 0xe8b45a },
-  systems: { label: "Systems", color: 0xa6aabd },
-  security: { label: "Security", color: 0xff6b8a },
-  ai: { label: "AI", color: 0xe8b45a },
-  craft: { label: "Craft", color: 0xc78bff }
+  language: { label: "Language", color: 0x6fd6e8 },
+  frontend: { label: "Frontend", color: 0x6fd6e8 },
+  backend: { label: "Backend", color: 0x6fd6e8 },
+  data: { label: "Data", color: 0xe8dcc4 },
+  systems: { label: "Systems", color: 0x8d98a6 },
+  security: { label: "Security", color: 0xe8dcc4 },
+  ai: { label: "AI", color: 0xe8dcc4 },
+  craft: { label: "Craft", color: 0x6fd6e8 }
 };
 
 const STACK = [
@@ -753,7 +753,7 @@ function mountStack(container, ui) {
 
     const geometry = new THREE.BufferGeometry().setFromPoints([a.position, b.position]);
     const material = new THREE.LineBasicMaterial({
-      color: 0x8a90b8,
+      color: 0x8d98a6,
       transparent: true,
       opacity: 0.13,
       blending: THREE.AdditiveBlending,
@@ -1383,12 +1383,12 @@ function mountNeural(container) {
   const color = new THREE.Color();
 
   const layers = [
-    { x: -4.7, count: 5, hex: 0xdfe3f2, radius: 0.042 },
-    { x: -3.2, count: 6, hex: 0x7b6bff, radius: 0.068 },
-    { x: -1.55, count: 6, hex: 0x5b8cff, radius: 0.08 },
-    { x: 0.15, count: 6, hex: 0x9b8cff, radius: 0.08 },
-    { x: 1.95, count: 8, hex: 0x5b8cff, radius: 0.068 },
-    { x: 3.8, count: 5, hex: 0xffbe7a, radius: 0.082 }
+    { x: -4.7, count: 5, hex: 0x8d98a6, radius: 0.042 },
+    { x: -3.2, count: 6, hex: 0x6fd6e8, radius: 0.068 },
+    { x: -1.55, count: 6, hex: 0x6fd6e8, radius: 0.08 },
+    { x: 0.15, count: 6, hex: 0x6fd6e8, radius: 0.08 },
+    { x: 1.95, count: 8, hex: 0x6fd6e8, radius: 0.068 },
+    { x: 3.8, count: 5, hex: 0xe8dcc4, radius: 0.082 }
   ];
 
   const span = 2.7;
@@ -1475,7 +1475,7 @@ function mountNeural(container) {
       new THREE.Line(
         new THREE.BufferGeometry().setFromPoints(arc),
         new THREE.LineBasicMaterial({
-          color: 0x7b6bff,
+          color: 0x6fd6e8,
           transparent: true,
           opacity: 0.3,
           blending: THREE.AdditiveBlending,
@@ -1603,7 +1603,7 @@ function mountNeural(container) {
       pulsePositions[i * 3 + 2] = a.pos.z + (b.pos.z - a.pos.z) * t;
 
       const fade = pulse.t < 0 ? 0.15 : Math.sin(t * Math.PI);
-      color.setHex(0xdfe8ff).multiplyScalar(0.2 + fade * 1.6);
+      color.setHex(0xcfe0ee).multiplyScalar(0.2 + fade * 1.6);
 
       pulseColors[i * 3] = color.r;
       pulseColors[i * 3 + 1] = color.g;
@@ -1963,7 +1963,7 @@ const SYSTEM = [
   {
     id: "projects",
     name: "Projects",
-    color: 0x7b6bff,
+    color: 0x6fd6e8,
     radius: 0.42,
     orbit: 3.0,
     speed: 0.18,
@@ -1983,7 +1983,7 @@ const SYSTEM = [
   {
     id: "skills",
     name: "Skills",
-    color: 0x5b8cff,
+    color: 0x6fd6e8,
     radius: 0.38,
     orbit: 4.2,
     speed: 0.14,
@@ -2004,7 +2004,7 @@ const SYSTEM = [
   {
     id: "security",
     name: "Security",
-    color: 0xff6b8a,
+    color: 0xe8dcc4,
     radius: 0.36,
     orbit: 5.6,
     speed: 0.10,
@@ -2025,7 +2025,7 @@ const SYSTEM = [
   {
     id: "about",
     name: "About",
-    color: 0x38d6c4,
+    color: 0x6fd6e8,
     radius: 0.32,
     orbit: 7.2,
     speed: 0.07,
@@ -2040,7 +2040,7 @@ const SYSTEM = [
   {
     id: "contact",
     name: "Contact",
-    color: 0xe8b45a,
+    color: 0xe8dcc4,
     radius: 0.3,
     orbit: 8.6,
     speed: 0.055,
@@ -2054,7 +2054,7 @@ const SYSTEM = [
   {
     id: "mapengine",
     name: "Map Engine",
-    color: 0xa78bff,
+    color: 0x6fd6e8,
     radius: 0.36,
     orbit: 3.6,
     speed: 0.16,
@@ -2070,7 +2070,7 @@ const SYSTEM = [
   {
     id: "design",
     name: "Design",
-    color: 0xc78bff,
+    color: 0x6fd6e8,
     radius: 0.32,
     orbit: 5.0,
     speed: 0.12,
@@ -2084,7 +2084,7 @@ const SYSTEM = [
   {
     id: "labs",
     name: "Labs",
-    color: 0xff9a6b,
+    color: 0xe8dcc4,
     radius: 0.3,
     orbit: 6.4,
     speed: 0.085,
@@ -2197,8 +2197,8 @@ function setupSystem(ui) {
   const sun = new THREE.Mesh(
     new THREE.IcosahedronGeometry(0.6, isMobileWidth() ? 1 : 2),
     new THREE.MeshStandardMaterial({
-      color: 0xffd8b0,
-      emissive: 0xffb066,
+      color: 0xe8dcc4,
+      emissive: 0xe8dcc4,
       emissiveIntensity: 2.2,
       roughness: 0.35,
       metalness: 0.2
@@ -2206,12 +2206,12 @@ function setupSystem(ui) {
   );
   system.add(sun);
 
-  const sunGlow = glowSprite(0xffbe7a, 5.4, 0.5);
+  const sunGlow = glowSprite(0xe8dcc4, 5.4, 0.5);
   system.add(sunGlow);
 
-  scene.add(new THREE.AmbientLight(0x9aa2c8, 1.1));
+  scene.add(new THREE.AmbientLight(0x8d98a6, 1.1));
 
-  const sunLight = new THREE.PointLight(0xffc98a, 120, 40, 2);
+  const sunLight = new THREE.PointLight(0xe8dcc4, 120, 40, 2);
   scene.add(sunLight);
 
   const rimLight = new THREE.PointLight(VIOLET, 60, 30, 2);
@@ -2262,7 +2262,7 @@ function setupSystem(ui) {
       for (let m = 0; m < data.moons; m += 1) {
         const moon = new THREE.Mesh(
           new THREE.SphereGeometry(data.radius * 0.22, isMobileWidth() ? 8 : 12, isMobileWidth() ? 6 : 10),
-          new THREE.MeshStandardMaterial({ color: 0xb8bccc, roughness: 0.85, metalness: 0.2 })
+          new THREE.MeshStandardMaterial({ color: 0x8d98a6, roughness: 0.85, metalness: 0.2 })
         );
         moon.position.set(data.radius * 2.2 + m * 0.16, 0.04, 0);
         moonPivot.add(moon);
@@ -2276,7 +2276,7 @@ function setupSystem(ui) {
           return new THREE.Vector3(Math.cos(a) * data.orbit, 0, Math.sin(a) * data.orbit);
         })
       ),
-      new THREE.LineBasicMaterial({ color: 0x9aa2c8, transparent: true, opacity: 0.13 })
+      new THREE.LineBasicMaterial({ color: 0x8d98a6, transparent: true, opacity: 0.13 })
     );
     orbit.add(path);
 
@@ -2338,7 +2338,7 @@ function setupSystem(ui) {
   const belt = new THREE.InstancedMesh(
     new THREE.IcosahedronGeometry(0.05, 0),
     new THREE.MeshStandardMaterial({
-      color: 0x6f7488,
+      color: 0x8d98a6,
       roughness: 0.95,
       metalness: 0.15,
       flatShading: true
@@ -2383,14 +2383,14 @@ function setupSystem(ui) {
   comet.add(
     new THREE.Mesh(
       new THREE.SphereGeometry(0.05, 12, 12),
-      new THREE.MeshBasicMaterial({ color: 0xcfe4ff })
+      new THREE.MeshBasicMaterial({ color: 0xcfe0ee })
     )
   );
 
   const cometTail = new THREE.Mesh(
     new THREE.ConeGeometry(0.1, 1.6, 14, 1, true),
     new THREE.MeshBasicMaterial({
-      color: 0x8fb4ff,
+      color: 0xcfe0ee,
       transparent: true,
       opacity: 0.22,
       blending: THREE.AdditiveBlending,
@@ -2696,7 +2696,7 @@ function mountWinter(container) {
   if (!renderer) return;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x0a1224, 0.06);
+  scene.fog = new THREE.FogExp2(0x0b0f14, 0.06);
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
   camera.position.set(0, 1.6, 8.0);
   camera.lookAt(0, 0, 0);
@@ -2704,20 +2704,20 @@ function mountWinter(container) {
   const group = new THREE.Group();
   scene.add(group);
 
-  scene.add(new THREE.AmbientLight(0x8aa0d8, 0.5));
-  const key = new THREE.DirectionalLight(0xc8d4ff, 1.3);
+  scene.add(new THREE.AmbientLight(0xcfe0ee, 0.5));
+  const key = new THREE.DirectionalLight(0xcfe0ee, 1.3);
   key.position.set(4, 6, 4);
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0x7b6bff, 0.9);
+  const rim = new THREE.DirectionalLight(0x6fd6e8, 0.9);
   rim.position.set(-4, 3, -5);
   scene.add(rim);
-  const fill = new THREE.PointLight(0x9ad4ff, 1.2, 12);
+  const fill = new THREE.PointLight(0xcfe0ee, 1.2, 12);
   fill.position.set(0, 1.5, 2);
   scene.add(fill);
 
   // frosty pond base
   const baseMat = new THREE.MeshStandardMaterial({
-    color: 0x1a2240, emissive: 0x2a3a6a, emissiveIntensity: 0.35,
+    color: 0x151a21, emissive: 0x1a2028, emissiveIntensity: 0.35,
     roughness: 0.15, metalness: 0.75, transparent: true, opacity: 0.92
   });
   const base = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.9, 0.18, 48), baseMat);
@@ -2727,7 +2727,7 @@ function mountWinter(container) {
   // rim ice ring
   const rimIce = new THREE.Mesh(
     new THREE.TorusGeometry(2.7, 0.06, 12, 64),
-    new THREE.MeshStandardMaterial({ color: 0xdce6ff, emissive: 0x9ad4ff, emissiveIntensity: 0.8, roughness: 0.1, metalness: 0.9, transparent: true, opacity: 0.85 })
+    new THREE.MeshStandardMaterial({ color: 0xcfe0ee, emissive: 0xcfe0ee, emissiveIntensity: 0.8, roughness: 0.1, metalness: 0.9, transparent: true, opacity: 0.85 })
   );
   rimIce.rotation.x = Math.PI / 2;
   rimIce.position.y = -0.4;
@@ -2742,8 +2742,8 @@ function mountWinter(container) {
     const r = 0.08 + Math.random() * 0.18;
     const geo = new THREE.ConeGeometry(r, h, 5 + Math.floor(Math.random() * 3));
     const mat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color().setHSL(0.58 + Math.random() * 0.06, 0.7, 0.7 + Math.random() * 0.2),
-      emissive: 0x4a6bff,
+      color: new THREE.Color().setHSL(0.52 + Math.random() * 0.04, 0.35, 0.78 + Math.random() * 0.12),
+      emissive: 0x6fd6e8,
       emissiveIntensity: 0.5 + Math.random() * 0.4,
       roughness: 0.12,
       metalness: 0.55,
@@ -2768,8 +2768,8 @@ function mountWinter(container) {
     const h = 0.4 + Math.random() * 0.9;
     const geo = new THREE.ConeGeometry(0.05 + Math.random() * 0.08, h, 4);
     const mat = new THREE.MeshStandardMaterial({
-      color: 0xe8f2ff,
-      emissive: 0x9ad4ff,
+      color: 0xcfe0ee,
+      emissive: 0xcfe0ee,
       emissiveIntensity: 0.7,
       roughness: 0.08,
       metalness: 0.85,
@@ -2788,7 +2788,7 @@ function mountWinter(container) {
   // cold fog near base
   const fogPlane = new THREE.Mesh(
     new THREE.CircleGeometry(3.4, 48),
-    new THREE.MeshBasicMaterial({ color: 0x9ad4ff, transparent: true, opacity: 0.12, side: THREE.DoubleSide })
+    new THREE.MeshBasicMaterial({ color: 0xcfe0ee, transparent: true, opacity: 0.12, side: THREE.DoubleSide })
   );
   fogPlane.rotation.x = -Math.PI / 2;
   fogPlane.position.y = -0.35;
@@ -2843,7 +2843,7 @@ function mountWinter(container) {
     dustPos[i*3+2] = (Math.random() - 0.5) * 16;
   }
   dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
-  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: getGlowTexture(), color: 0xc8d4ff, size: 0.005, transparent: true, opacity: 0.1, alphaTest: 0.01, sizeAttenuation: true, depthWrite: false }));
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: getGlowTexture(), color: 0xcfe0ee, size: 0.005, transparent: true, opacity: 0.1, alphaTest: 0.01, sizeAttenuation: true, depthWrite: false }));
   scene.add(dust);
 
   // interaction
