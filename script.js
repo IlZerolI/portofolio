@@ -362,7 +362,7 @@
   ------------------------------------------------------- */
   if (finePointer && !reduceMotion) {
     document.querySelectorAll("[data-tilt]").forEach((element) => {
-      const max = element.classList.contains("feature-visual") ? 5 : 6.5;
+      const max = element.classList.contains("feature-visual") ? 2 : 0;
 
       element.addEventListener("pointermove", (event) => {
         const rect = element.getBoundingClientRect();
@@ -493,7 +493,7 @@
 
 /* Defer the 3D layer so Three.js does not block initial load. */
 setTimeout(() => {
-  import('./scene.js?v=20261226vv').catch(() => {});
+  import('./scene.js?v=20261227aa').catch(() => {});
 }, 3500);
 
 window.snowLevel = 0;

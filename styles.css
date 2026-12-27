@@ -115,6 +115,12 @@ img {
   display: block;
 }
 
+p, h1, h2, h3, h4 {
+  hyphens: none;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
 :focus-visible {
   outline: 2px solid var(--violet);
   outline-offset: 4px;
@@ -579,6 +585,8 @@ main > section {
   width: 100%;
   padding: clamp(24px, 4vw, 32px);
   max-width: 640px;
+  display: flex;
+  flex-direction: column;
 }
 
 .eyebrow {
@@ -627,10 +635,11 @@ main > section {
 }
 
 .hero-tagline {
-  margin: clamp(18px, 2.6vw, 30px) 0 0;
+  margin: clamp(18px, 2.6vw, 30px) 0 clamp(16px, 2.4vw, 24px);
   hyphens: none;
   overflow-wrap: normal;
   word-break: normal;
+  line-height: 1.35;
 }
 
 .nowrap {
@@ -646,7 +655,7 @@ main > section {
 }
 
 .lead {
-  margin: clamp(16px, 2.2vw, 24px) 0 0;
+  margin: 0 0 clamp(16px, 2.2vw, 24px);
   max-width: 46ch;
   font-size: clamp(0.98rem, 1.25vw, 1.1rem);
   font-weight: 300;
@@ -658,7 +667,7 @@ main > section {
   display: flex;
   flex-wrap: wrap;
   gap: 14px;
-  margin-top: clamp(26px, 3.4vw, 42px);
+  margin-top: 0;
 }
 
 /* ---------------------------------------------------------
@@ -720,6 +729,8 @@ main > section {
   position: absolute;
   top: 0;
   left: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .hero--system h1 {
@@ -733,6 +744,7 @@ main > section {
 
 .hero--system .hero-tagline {
   margin-top: clamp(14px, 2vw, 20px);
+  margin-bottom: clamp(16px, 2.4vw, 24px);
 }
 
 .hero--system .lead {
@@ -741,7 +753,7 @@ main > section {
 }
 
 .hero--system .hero-actions {
-  margin-top: clamp(20px, 2.6vw, 30px);
+  margin-top: 0;
 }
 
 .hero-portrait {
@@ -826,7 +838,7 @@ main > section {
   .hero.hero--system {
     display: grid;
     gap: 22px;
-    min-height: 0;
+    min-height: 100svh;
     padding-top: clamp(96px, 13vh, 116px) !important;
     padding-bottom: clamp(36px, 7vw, 64px) !important;
   }
@@ -1333,11 +1345,16 @@ main > section {
 
 .card {
   perspective: 1100px;
+  display: flex;
+  flex-direction: column;
 }
 
 .card-link {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 16px;
+  flex: 1 1 auto;
+  height: 100%;
   text-decoration: none;
   transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(var(--tz, 0px));
   transition: transform 0.2s var(--ease-out);
@@ -1356,6 +1373,12 @@ main > section {
   border: 1px solid var(--line);
   background: var(--graphite);
   aspect-ratio: 16 / 10;
+  flex: 0 0 auto;
+}
+
+.card-visual--blank {
+  background: linear-gradient(135deg, #0a0a12 0%, #14141f 100%);
+}
   transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
 
@@ -2621,7 +2644,7 @@ main > section {
 
   .hero {
     grid-template-columns: 1fr;
-    min-height: 0;
+    min-height: 100svh;
     padding-top: clamp(40px, 8vh, 80px) !important;
   }
 
@@ -2657,7 +2680,7 @@ main > section {
   }
 
   .stack-panel {
-    min-height: 0;
+    min-height: 100svh;
   }
 
   .security-grid {
@@ -2801,7 +2824,7 @@ main > section {
 
 @media (prefers-reduced-motion: reduce) {
   html {
-    scroll-behavior: auto;
+    scroll-behavior: smooth;
   }
 
   *,
@@ -3559,7 +3582,8 @@ main > section {
   display: flex;
   align-items: baseline;
   gap: 10px;
-  margin: clamp(14px, 2vw, 20px) 0 18px;
+  margin: 0 0 clamp(16px, 2.4vw, 24px);
+  min-height: 1.3em;
   font-size: clamp(0.95rem, 1.3vw, 1.1rem);
   color: var(--ink-dim);
   overflow: hidden;

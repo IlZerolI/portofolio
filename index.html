@@ -23,7 +23,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/portrait.webp">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="styles.css?v=20261226vv">
+  <link rel="stylesheet" href="styles.css?v=20261227aa">
 </head>
 <body>
   <a class="skip" href="#work">Skip to work</a>
@@ -163,24 +163,6 @@
       </aside>
     </section>
 
-    <!-- ============================ MARQUEE ============================ -->
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">
-        <span>Software engineering</span><span class="marquee-dot">◇</span>
-        <span>Cybersecurity</span><span class="marquee-dot">◇</span>
-        <span>Networking</span><span class="marquee-dot">◇</span>
-        <span>Operating systems</span><span class="marquee-dot">◇</span>
-        <span>Reverse engineering</span><span class="marquee-dot">◇</span>
-        <span>Full-stack</span><span class="marquee-dot">◇</span>
-        <span>Software engineering</span><span class="marquee-dot">◇</span>
-        <span>Cybersecurity</span><span class="marquee-dot">◇</span>
-        <span>Networking</span><span class="marquee-dot">◇</span>
-        <span>Operating systems</span><span class="marquee-dot">◇</span>
-        <span>Reverse engineering</span><span class="marquee-dot">◇</span>
-        <span>Full-stack</span><span class="marquee-dot">◇</span>
-      </div>
-    </div>
-
     <!-- ============================ WORK ============================ -->
     <section class="work" id="work" aria-labelledby="work-title">
       <div class="section-head reveal">
@@ -233,6 +215,7 @@
         </article>
         <article class="card reveal" data-tilt>
           <a class="card-link" href="https://github.com/IlZerolI/zero-desk" target="_blank" rel="noopener" data-cursor="open">
+            <span class="card-visual card-visual--blank" aria-hidden="true"></span>
             <span class="card-body">
               <span class="card-title">ZERO DESK</span>
               <span class="card-desc">A native Windows developer command center. It is built in Electron, React and TypeScript.</span>
@@ -242,6 +225,7 @@
         </article>
         <article class="card reveal" data-tilt>
           <a class="card-link" href="https://github.com/IlZerolI" target="_blank" rel="noopener" data-cursor="open">
+            <span class="card-visual card-visual--blank" aria-hidden="true"></span>
             <span class="card-body">
               <span class="card-title">Relay</span>
               <span class="card-desc">A small utility I am working on. It is still early.</span>
@@ -251,6 +235,7 @@
         </article>
         <article class="card reveal" data-tilt>
           <a class="card-link" href="https://github.com/IlZerolI/aftermath" target="_blank" rel="noopener" data-cursor="open">
+            <span class="card-visual card-visual--blank" aria-hidden="true"></span>
             <span class="card-body">
               <span class="card-title">AFTERMATH</span>
               <span class="card-desc">A platform for deterministic infrastructure failure propagation and resilience planning. It is work in progress.</span>
@@ -273,6 +258,7 @@
         </article>
         <article class="card reveal" data-tilt>
           <a class="card-link" href="https://github.com/IlZerolI/Blacksite" target="_blank" rel="noopener" data-cursor="open">
+            <span class="card-visual card-visual--blank" aria-hidden="true"></span>
             <span class="card-body">
               <span class="card-title">Blacksite</span>
               <span class="card-desc">A cybersecurity desktop app for network topology and infrastructure visualization. It is written in Python.</span>
@@ -308,6 +294,7 @@
         </article>
         <article class="card reveal" data-tilt>
           <a class="card-link" href="https://github.com/IlZerolI/infernex" target="_blank" rel="noopener" data-cursor="open">
+            <span class="card-visual card-visual--blank" aria-hidden="true"></span>
             <span class="card-body">
               <span class="card-title">Local Inference Lab</span>
               <span class="card-desc">A local AI infrastructure desktop app. It is built with Tauri, React and FastAPI.</span>
@@ -336,6 +323,7 @@
         <h2 id="skills-title">Skills and tools</h2>
 
       </div>
+      <p class="info-lead reveal">The languages, frameworks and tools I use day to day.</p>
       <div class="info-grid">
         <div class="info-block reveal">
           <h3>Languages</h3>
@@ -675,13 +663,6 @@
         krvavacanur@gmail.com
       </a>
 
-      <form class="contact-form reveal" action="mailto:krvavacanur@gmail.com" method="post" enctype="text/plain">
-        <input type="text" name="name" placeholder="Your name" required>
-        <input type="email" name="email" placeholder="Your email" required>
-        <textarea name="message" placeholder="Tell me about the project" rows="4" required></textarea>
-        <button type="submit" class="btn btn-solid"><span>Send email</span></button>
-      </form>
-
       <a class="text-link reveal" href="https://cal.com/anur-cyber" target="_blank" rel="noopener">Book a 20-min call ↗</a>
 
       <div class="contact-foot reveal">
@@ -699,15 +680,16 @@
   <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
 
   <footer class="site-foot">
-    <p>© <span id="year">2026</span> Anur Krvavac <span class="winter-mark" aria-hidden="true">❄</span></p>
-    <p class="mono">Winter build · December 2026</p>
-    <p class="mono">Designed &amp; built by Anur</p>
-    <ul class="socials">
-      <li><a href="https://github.com/IlZerolI" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></li>
-      <li><a href="mailto:krvavacanur@gmail.com">Email <span aria-hidden="true">↗</span></a></li>
-      <li><a href="https://cal.com/anur-cyber" target="_blank" rel="noopener">Book a call <span aria-hidden="true">↗</span></a></li>
+    <p class="foot-name">Anur Krvavac</p>
+    <ul class="foot-links">
+      <li><a href="mailto:krvavacanur@gmail.com">krvavacanur@gmail.com</a></li>
+      <li><a href="https://github.com/IlZerolI" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="https://tryhackme.com/p/Zeroi" target="_blank" rel="noopener">TryHackMe</a></li>
+      <li><a href="https://profile.hackthebox.com/profile/019d63d1-2712-70f4-8cf2-c24aabda8ba6" target="_blank" rel="noopener">Hack The Box</a></li>
+      <li><a href="https://cal.com/anur-cyber" target="_blank" rel="noopener">Cal.com</a></li>
+      <li><a href="uses.html">Uses</a></li>
     </ul>
-    <a href="uses.html">Uses</a>
+    <p class="foot-copy">© <span id="year">2026</span> Anur Krvavac</p>
     <a href="#top">Back to top ↑</a>
   </footer>
 
@@ -729,6 +711,8 @@
     </div>
   </div>
 
-  <script src="script.js?v=20261226vv" defer></script>
+  <script src="script.js?v=20261227aa" defer></script>
+
+
 </body>
 </html>
