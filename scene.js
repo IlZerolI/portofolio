@@ -1962,7 +1962,7 @@ const SYSTEM = [
     radius: 0.42,
     orbit: 2.1,
     speed: 0.18,
-    phase: 0.6,
+    phase: 3.0,
     kicker: "Destination 01 · Projects",
     desc: "Nine real builds: a mapping app, a study platform, an anti-bullying site, a media player, a CRM and more.",
     items: [
@@ -2186,22 +2186,41 @@ function setupSystem(ui) {
 
   const system = new THREE.Group();
   system.frustumCulled = false;
-  system.position.x = 4.0;
-  system.position.y = 0.5;
+  system.position.x = 2.0;
+  system.position.y = 1.5;
   system.rotation.x = mobile ? 0.55 : 0.1;
   if (mobile) system.scale.setScalar(orbitScale);
   scene.add(system);
 
-  const sunGlow = glowSprite(0xe8dcc4, 6.0, 0.4);
+  const sunGlow = glowSprite(0xe8dcc4, 2.1, 0.4);
   sunGlow.frustumCulled = false;
   system.add(sunGlow);
 
-  const sun = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(2.0, isMobileWidth() ? 1 : 2),
-    new THREE.MeshBasicMaterial({
-      color: 0xe8dcc4
+  // Small bright star disc with white-hot centre fading to bone at rim
+  const sunTex = (function() {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.3, 'rgba(245,236,214,1)');
+    g.addColorStop(0.62, 'rgba(232,220,196,1)');
+    g.addColorStop(1, 'rgba(232,220,196,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  })();
+  const sun = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: sunTex,
+      transparent: true,
+      depthWrite: false,
+      toneMapped: false
     })
   );
+  sun.scale.setScalar(0.7);
   sun.frustumCulled = false;
   system.add(sun);
 
@@ -2209,7 +2228,7 @@ function setupSystem(ui) {
   scene.add(new THREE.AmbientLight(0x8d98a6, 1.1));
 
   const sunLight = new THREE.PointLight(0xe8dcc4, 120, 40, 2);
-  sunLight.position.set(4.0, 0.5, 0);
+  sunLight.position.set(2.0, 1.5, 0);
   scene.add(sunLight);
 
   const rimLight = new THREE.PointLight(VIOLET, 60, 30, 2);

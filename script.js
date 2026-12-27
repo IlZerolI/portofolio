@@ -493,7 +493,7 @@
 
 /* Defer the 3D layer so Three.js does not block initial load. */
 setTimeout(() => {
-  import('./scene.js?v=20261227final22').catch((e) => console.error('3D layer failed', e));
+  import('./scene.js?v=20261227sun').catch((e) => console.error('3D layer failed', e));
 }, 3500);
 
 window.snowLevel = 0;
