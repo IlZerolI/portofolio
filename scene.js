@@ -2185,6 +2185,7 @@ function setupSystem(ui) {
   camera.position.set(0, cameraY, cameraZ);
 
   const system = new THREE.Group();
+  system.frustumCulled = false;
   system.position.x = 2.0;
   system.rotation.x = mobile ? 0.55 : 0.1;
   if (mobile) system.scale.setScalar(orbitScale);
