@@ -2186,9 +2186,9 @@ function setupSystem(ui) {
 
   const system = new THREE.Group();
   system.frustumCulled = false;
-  system.position.x = 0.0;
+  system.position.x = 2.0;
   system.rotation.x = mobile ? 0.55 : 0.1;
-  if (mobile) system.scale.setScalar(orbitScale);
+  system.scale.setScalar(mobile ? orbitScale : 0.55);
   scene.add(system);
 
   const sunGlow = glowSprite(0xe8dcc4, 4.0, 0.5);
